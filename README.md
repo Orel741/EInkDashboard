@@ -67,3 +67,10 @@ cd tools/preview && make
 - Počasí: [Open-Meteo](https://open-meteo.com/).
 
 Inspirace: [Dzarda7/esp_salina](https://github.com/Dzarda7/esp_salina), [milos-janda/ttgo-odjezdy-dpmb](https://github.com/milos-janda/ttgo-odjezdy-dpmb), [lmarzen/esp32-weather-epd](https://github.com/lmarzen/esp32-weather-epd).
+
+## Písma a ikony
+
+- Text: [Inter](https://github.com/rsms/inter) (SIL OFL 1.1).
+- Ikony počasí: [Weather Icons](https://github.com/erikflowers/weather-icons) od Erika Flowerse (SIL OFL 1.1).
+
+Obojí převádí `tools/fontgen/gen_fonts.py` na 1bitové bitmapy v `src/fonts.cpp`.

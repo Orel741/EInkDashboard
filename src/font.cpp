@@ -12,7 +12,7 @@ static uint32_t nextCodepoint(const char*& p) {
   return c;
 }
 
-static const BitGlyph* findGlyph(const BitFont& f, uint32_t cp) {
+const BitGlyph* fontGlyph(const BitFont& f, uint32_t cp) {
   int lo = 0, hi = f.count - 1;
   while (lo <= hi) {
     int mid = (lo + hi) / 2;
@@ -26,8 +26,8 @@ static const BitGlyph* findGlyph(const BitFont& f, uint32_t cp) {
 int fontWidth(const BitFont& f, const char* s) {
   int w = 0;
   while (*s) {
-    const BitGlyph* gl = findGlyph(f, nextCodepoint(s));
-    if (!gl) gl = findGlyph(f, '?');
+    const BitGlyph* gl = fontGlyph(f, nextCodepoint(s));
+    if (!gl) gl = fontGlyph(f, '?');
     if (gl) w += gl->advance;
   }
   return w;
@@ -36,8 +36,8 @@ int fontWidth(const BitFont& f, const char* s) {
 int fontDraw(Adafruit_GFX& g, const BitFont& f, int x, int y, const char* s, uint16_t color) {
   int x0 = x;
   while (*s) {
-    const BitGlyph* gl = findGlyph(f, nextCodepoint(s));
-    if (!gl) gl = findGlyph(f, '?');
+    const BitGlyph* gl = fontGlyph(f, nextCodepoint(s));
+    if (!gl) gl = fontGlyph(f, '?');
     if (!gl) continue;
     const uint8_t* bits = f.bits + gl->offset;
     uint32_t bit = 0;

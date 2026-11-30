@@ -177,7 +177,7 @@ static void drawForecast(Adafruit_GFX& g, const Screen& s) {
     int rowY = y + 14 + i * 38;
     int base = rowY + 22;
     text(g, L, base, FONT_BODY_BOLD, DAYS_SHORT[d.hour % 7]);
-    drawWeatherIcon(g, L + 72, rowY + 14, 30, d.code, true);
+    drawWeatherIcon(g, L + 72, rowY + 14, 34, d.code, true);
     snprintf(buf, sizeof(buf), "%d°", roundTemp(d.tempMin));
     int wMin = text(g, R, base, FONT_BODY, buf, RIGHT);
     snprintf(buf, sizeof(buf), "%d°", roundTemp(d.temp));

@@ -20,7 +20,10 @@ struct BitFont {
 
 extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME,
     FONT_TEMP;
+// Weather Icons glyphs (private-use codepoints), see icons.cpp
+extern const BitFont ICON_S, ICON_M, ICON_L, ICON_XL;
 
 // Draws UTF-8 text with its baseline at y. Returns the advance width.
 int fontDraw(Adafruit_GFX& g, const BitFont& f, int x, int y, const char* s, uint16_t color);
 int fontWidth(const BitFont& f, const char* s);
+const BitGlyph* fontGlyph(const BitFont& f, uint32_t codepoint);
