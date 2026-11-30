@@ -25,11 +25,11 @@ static const char* MONTHS[] = {"ledna", "února", "března", "dubna", "května",
 // Grid
 static const int M = 24;               // outer margin
 static const int TOP_H = 136;          // "now" band
-static const int SPLIT = 272;          // forecast | departures
-static const int DEP_X = SPLIT + 26;
+static const int SPLIT = SCREEN_W / 2;  // forecast | departures, half and half
+static const int DEP_X = SPLIT + M;
 static const int DEP_R = SCREEN_W - M;
 static const int BODY_TOP = TOP_H + 20;
-static const int BODY_BOTTOM = SCREEN_H - 14;
+static const int BODY_BOTTOM = SCREEN_H - 20;  // same white space as above the clock
 
 enum Align { LEFT, CENTER, RIGHT };
 
@@ -155,33 +155,37 @@ static void drawForecast(Adafruit_GFX& g, const Screen& s) {
     return;
   }
   char buf[48];
-  const int L = M, R = SPLIT - 26;
+  const int L = M, R = SPLIT - M;
 
-  int y = BODY_TOP + 12;
+  // Today: four columns of time / icon / temperature.
+  int y = BODY_TOP + 14;
   text(g, L, y, FONT_SMALL, "DNES");
   int colW = (R - L) / HOURLY_SLOTS;
   for (int i = 0; i < HOURLY_SLOTS; i++) {
     const WeatherSlot& h = w.hourly[i];
     int cx = L + colW * i + colW / 2;
     snprintf(buf, sizeof(buf), "%d:00", h.hour);
-    text(g, cx, y + 30, FONT_SMALL, buf, CENTER);
-    drawWeatherIcon(g, cx, y + 60, 34, h.code, h.hour >= 7 && h.hour < 17);
+    text(g, cx, y + 30, FONT_BODY, buf, CENTER);
+    drawWeatherIcon(g, cx, y + 68, 52, h.code, h.hour >= 7 && h.hour < 17);
     snprintf(buf, sizeof(buf), "%d°", roundTemp(h.temp));
-    text(g, cx, y + 100, FONT_BODY_BOLD, buf, CENTER);
+    text(g, cx, y + 124, FONT_TITLE, buf, CENTER);
   }
 
-  y += 140;
-  text(g, L, y, FONT_SMALL, "DALŠÍ DNY");
+  // Next days: one row each, the last one sitting on the bottom margin.
+  const int rowH = 42;
+  int lastBase = BODY_BOTTOM - 2;
+  int firstBase = lastBase - (DAILY_SLOTS - 1) * rowH;
+  text(g, L, firstBase - 40, FONT_SMALL, "DALŠÍ DNY");
   for (int i = 0; i < DAILY_SLOTS; i++) {
     const WeatherSlot& d = w.daily[i];
-    int rowY = y + 14 + i * 38;
-    int base = rowY + 22;
-    text(g, L, base, FONT_BODY_BOLD, DAYS_SHORT[d.hour % 7]);
-    drawWeatherIcon(g, L + 72, rowY + 14, 34, d.code, true);
+    int base = firstBase + i * rowH;
+    text(g, L, base, FONT_TITLE, DAYS_SHORT[d.hour % 7]);
+    drawWeatherIcon(g, L + 90, base - 9, 40, d.code, true);
     snprintf(buf, sizeof(buf), "%d°", roundTemp(d.tempMin));
     int wMin = text(g, R, base, FONT_BODY, buf, RIGHT);
+    if (wMin < 40) wMin = 40;  // keep the max column aligned
     snprintf(buf, sizeof(buf), "%d°", roundTemp(d.temp));
-    text(g, R - wMin - 14, base, FONT_BODY_BOLD, buf, RIGHT);
+    text(g, R - wMin - 20, base, FONT_TITLE, buf, RIGHT);
   }
 }
 
@@ -193,41 +197,45 @@ static time_t realTime(const Departure& d) {
 // One departure: [67] 20:36 ⁺³   (the time already includes the delay)
 static void departureCell(Adafruit_GFX& g, const Departure& d, int x, int y) {
   char buf[16];
-  const int badgeW = 54, badgeH = 38;
-  g.fillRoundRect(x, y, badgeW, badgeH, 9, C_BLACK);
-  text(g, x + badgeW / 2, y + 27, FONT_TITLE, d.line, CENTER, C_WHITE);
+  const int badgeW = 50, badgeH = 34;
+  g.fillRoundRect(x, y, badgeW, badgeH, 8, C_BLACK);
+  text(g, x + badgeW / 2, y + 25, FONT_TITLE, d.line, CENTER, C_WHITE);
 
   time_t real = realTime(d);
   struct tm lt;
   localtime_r(&real, &lt);
   snprintf(buf, sizeof(buf), "%d:%02d", lt.tm_hour, lt.tm_min);
-  int tw = text(g, x + badgeW + 14, y + 31, FONT_TIME, buf);
+  int tw = text(g, x + badgeW + 12, y + 29, FONT_TIME, buf);
   if (d.delayMin > 0) {
     snprintf(buf, sizeof(buf), "+%d", d.delayMin);
-    text(g, x + badgeW + 14 + tw + 4, y + 13, FONT_SMALL, buf);
+    text(g, x + badgeW + 12 + tw + 3, y + 11, FONT_SMALL, buf);
   }
 }
 
 static void drawBoard(Adafruit_GFX& g, const Screen& s, const Board& b, int x, int y, int w, int h) {
   char title[64];
-  fit(FONT_TITLE, b.title, w, title, sizeof(title));
-  text(g, x, y + 18, FONT_TITLE, title);
+  const BitFont& tf = fontWidth(FONT_TITLE, b.title) <= w ? FONT_TITLE : FONT_BODY_BOLD;  // long stop names
+  fit(tf, b.title, w, title, sizeof(title));
+  text(g, x, y + 16, tf, title);
 
   // Departures that left since the download (clock-only redraws) are skipped.
   int first = 0;
   while (first < b.count && realTime(b.dep[first]) < s.now - 30) first++;
   int left = b.count - first;
-  int top = y + 36;
+  int top = y + 28;
   if (!b.ok || left <= 0) {
     text(g, x, top + 26, FONT_BODY, b.ok ? "Žádné odjezdy" : "Odjezdy se nepodařilo načíst");
     return;
   }
 
-  // Two columns, filled top to bottom like a timetable.
-  const int rowH = 50, gap = 30, cellH = 36;
+  // Two columns, filled top to bottom like a timetable. Rows are spread so a
+  // full board ends exactly on the bottom margin.
+  const int minRowH = 42, maxRowH = 52, gap = 16, cellH = 34;
   int colW = (w - gap) / 2;
-  int rowsFit = (y + h - top - cellH) / rowH + 1;
+  int rowsFit = (y + h - top - cellH) / minRowH + 1;
   if (rowsFit < 1) rowsFit = 1;
+  int rowH = rowsFit > 1 ? (y + h - top - cellH) / (rowsFit - 1) : minRowH;
+  if (rowH > maxRowH) rowH = maxRowH;
   int shown = left < rowsFit * 2 ? left : rowsFit * 2;
   int rows = (shown + 1) / 2;
   for (int i = 0; i < shown; i++) {
@@ -242,7 +250,7 @@ void drawScreen(GFXcanvas1& g, const Screen& s) {
   drawForecast(g, s);
   g.drawFastVLine(SPLIT, BODY_TOP, BODY_BOTTOM - BODY_TOP, C_BLACK);
 
-  const int x = DEP_X, w = DEP_R - DEP_X, top = BODY_TOP, bottom = BODY_BOTTOM, gap = 18;
+  const int x = DEP_X, w = DEP_R - DEP_X, top = BODY_TOP, bottom = BODY_BOTTOM, gap = 20;
   int cy = (top + bottom) / 2;
   if (s.night) {
     char buf[48];

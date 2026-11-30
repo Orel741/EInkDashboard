@@ -23,7 +23,7 @@ static uint16_t glyphFor(int code, bool isDay) {
 
 void drawWeatherIcon(Adafruit_GFX& g, int cx, int cy, int size, int code, bool isDay) {
   // Pre-rendered sizes (tools/fontgen): pick the one closest to the request.
-  const BitFont* f = size >= 80 ? &ICON_XL : size >= 48 ? &ICON_L : size >= 33 ? &ICON_M : &ICON_S;
+  const BitFont* f = size >= 80 ? &ICON_XL : size >= 60 ? &ICON_L : size >= 48 ? &ICON_ML : size >= 38 ? &ICON_M : &ICON_S;
   uint16_t cp = glyphFor(code, isDay);
   const BitGlyph* gl = fontGlyph(*f, cp);
   if (!gl) return;
