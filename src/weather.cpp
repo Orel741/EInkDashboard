@@ -10,7 +10,7 @@ void weatherPath(float lat, float lon, char* out, size_t outSize) {
            "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day"
            "&hourly=temperature_2m,precipitation_probability,weather_code"
            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-           "&timezone=Europe%%2FPrague&forecast_days=4&forecast_hours=24&wind_speed_unit=kmh",
+           "&timezone=Europe%%2FPrague&forecast_days=5&forecast_hours=24&wind_speed_unit=kmh",
            lat, lon);
 }
 

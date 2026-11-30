@@ -8,7 +8,7 @@
 static const int MAX_BOARDS = 3;         // boards (stop + filter) per mode
 static const int MAX_DEPARTURES = 12;    // kept per board after filtering
 static const int HOURLY_SLOTS = 4;
-static const int DAILY_SLOTS = 3;
+static const int DAILY_SLOTS = 4;
 
 // ---------- settings ----------
 struct BoardConfig {

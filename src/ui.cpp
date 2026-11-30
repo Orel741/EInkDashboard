@@ -148,44 +148,51 @@ static void drawTop(Adafruit_GFX& g, const Screen& s) {
 }
 
 // ---------------------------------------------------------------- forecast
+// One forecast column: label, icon, temperature(s), centred on cx.
+static void forecastColumn(Adafruit_GFX& g, int cx, int base, const char* label, int code, bool isDay,
+                           const char* hi, const char* lo) {
+  text(g, cx, base + 30, FONT_BODY, label, CENTER);
+  drawWeatherIcon(g, cx, base + 68, 52, code, isDay);
+  if (!lo) {
+    text(g, cx, base + 124, FONT_TITLE, hi, CENTER);
+    return;
+  }
+  // max bold, min regular, as one centred pair
+  int wHi = fontWidth(FONT_BODY_BOLD, hi), wLo = fontWidth(FONT_BODY, lo), gap = 7;
+  int x = cx - (wHi + gap + wLo) / 2;
+  text(g, x, base + 124, FONT_BODY_BOLD, hi);
+  text(g, x + wHi + gap, base + 124, FONT_BODY, lo);
+}
+
 static void drawForecast(Adafruit_GFX& g, const Screen& s) {
   const Weather& w = s.weather;
   if (!w.ok) {
     text(g, M, BODY_TOP + 24, FONT_BODY, "Počasí nedostupné");
     return;
   }
-  char buf[48];
+  char a[16], b[16];
   const int L = M, R = SPLIT - M;
+  int colW = (R - L) / HOURLY_SLOTS;
 
-  // Today: four columns of time / icon / temperature.
+  // Two identical blocks: today by hour on top, next days below, the lower one
+  // ending on the bottom margin.
   int y = BODY_TOP + 14;
   text(g, L, y, FONT_SMALL, "DNES");
-  int colW = (R - L) / HOURLY_SLOTS;
   for (int i = 0; i < HOURLY_SLOTS; i++) {
     const WeatherSlot& h = w.hourly[i];
-    int cx = L + colW * i + colW / 2;
-    snprintf(buf, sizeof(buf), "%d:00", h.hour);
-    text(g, cx, y + 30, FONT_BODY, buf, CENTER);
-    drawWeatherIcon(g, cx, y + 68, 52, h.code, h.hour >= 7 && h.hour < 17);
-    snprintf(buf, sizeof(buf), "%d°", roundTemp(h.temp));
-    text(g, cx, y + 124, FONT_TITLE, buf, CENTER);
+    snprintf(a, sizeof(a), "%d:00", h.hour);
+    snprintf(b, sizeof(b), "%d°", roundTemp(h.temp));
+    forecastColumn(g, L + colW * i + colW / 2, y, a, h.code, h.hour >= 7 && h.hour < 17, b, nullptr);
   }
 
-  // Next days: one row each, the last one sitting on the bottom margin.
-  const int rowH = 42;
-  int lastBase = BODY_BOTTOM - 2;
-  int firstBase = lastBase - (DAILY_SLOTS - 1) * rowH;
-  text(g, L, firstBase - 40, FONT_SMALL, "DALŠÍ DNY");
+  y = BODY_BOTTOM - 2 - 124;
+  text(g, L, y, FONT_SMALL, "DALŠÍ DNY");
+  int dayW = (R - L) / DAILY_SLOTS;
   for (int i = 0; i < DAILY_SLOTS; i++) {
     const WeatherSlot& d = w.daily[i];
-    int base = firstBase + i * rowH;
-    text(g, L, base, FONT_TITLE, DAYS_SHORT[d.hour % 7]);
-    drawWeatherIcon(g, L + 90, base - 9, 40, d.code, true);
-    snprintf(buf, sizeof(buf), "%d°", roundTemp(d.tempMin));
-    int wMin = text(g, R, base, FONT_BODY, buf, RIGHT);
-    if (wMin < 40) wMin = 40;  // keep the max column aligned
-    snprintf(buf, sizeof(buf), "%d°", roundTemp(d.temp));
-    text(g, R - wMin - 20, base, FONT_TITLE, buf, RIGHT);
+    snprintf(a, sizeof(a), "%d°", roundTemp(d.temp));
+    snprintf(b, sizeof(b), "%d°", roundTemp(d.tempMin));
+    forecastColumn(g, L + dayW * i + dayW / 2, y, DAYS_SHORT[d.hour % 7], d.code, true, a, b);
   }
 }
 
