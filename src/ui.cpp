@@ -1,0 +1,271 @@
+// Screen layout, 800x480, 1 bit.
+//
+//  ┌───────────────────────────────────────────────────────────────┐
+//  │ ██ ██ : ██ ██   Pondělí              ☁   -1°                   │  now
+//  │                 30. listopadu         Zataženo · 0° / -3°      │
+//  ├───────────────────┬───────────────────────────────────────────┤
+//  │ DNES              │ Vlhká → Vozovna Komín                      │
+//  │ 23:00 2:00 ...    │ [67] 20:36   18 min   [67] 20:56   38 min  │
+//  │ DALŠÍ DNY         │                                            │
+//  │ Út  ☁  -1° -4°    │ Autobusové nádraží → Areál Slatina         │
+//  └───────────────────┴───────────────────────────────────────────┘
+#include "ui.h"
+#include "font.h"
+#include "icons.h"
+#include "weather.h"
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+
+static const char* DAYS[] = {"Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"};
+static const char* DAYS_SHORT[] = {"Ne", "Po", "Út", "St", "Čt", "Pá", "So"};
+static const char* MONTHS[] = {"ledna", "února", "března", "dubna", "května", "června",
+                               "července", "srpna", "září", "října", "listopadu", "prosince"};
+
+// Grid
+static const int M = 24;               // outer margin
+static const int TOP_H = 136;          // "now" band
+static const int SPLIT = 272;          // forecast | departures
+static const int DEP_X = SPLIT + 26;
+static const int DEP_R = SCREEN_W - M;
+static const int BODY_TOP = TOP_H + 20;
+static const int BODY_BOTTOM = SCREEN_H - 14;
+
+enum Align { LEFT, CENTER, RIGHT };
+
+static int text(Adafruit_GFX& g, int x, int y, const BitFont& f, const char* s, Align a = LEFT,
+                uint16_t color = C_BLACK) {
+  int w = fontWidth(f, s);
+  if (a == CENTER) x -= w / 2;
+  if (a == RIGHT) x -= w;
+  fontDraw(g, f, x, y, s, color);
+  return w;
+}
+
+// Shortens a UTF-8 string until it fits maxW.
+static void fit(const BitFont& f, const char* s, int maxW, char* out, size_t size) {
+  strncpy(out, s, size - 1);
+  out[size - 1] = 0;
+  if (fontWidth(f, out) <= maxW) return;
+  size_t len = strlen(out);
+  while (len > 0) {
+    do { len--; } while (len > 0 && (out[len] & 0xC0) == 0x80);  // one UTF-8 char back
+    while (len > 0 && out[len - 1] == ' ') len--;
+    if (len + 4 >= size) continue;
+    memcpy(out + len, "\xE2\x80\xA6", 4);  // …
+    if (fontWidth(f, out) <= maxW) return;
+  }
+}
+
+static int roundTemp(float t) {
+  int r = (int)lroundf(t);
+  return r == 0 ? 0 : r;  // avoid "-0"
+}
+
+// ---------------------------------------------------------------- dot-matrix clock
+static const uint8_t DOT_DIGITS[10][7] = {
+    {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}, {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},
+    {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F}, {0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E},
+    {0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02}, {0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E},
+    {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}, {0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08},
+    {0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E}, {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C},
+};
+
+// Draws "HH:MM" as 5x7 dots of `cell` px. Returns the width.
+static int dotClock(Adafruit_GFX& g, int x, int y, int cell, const char* s) {
+  int dot = cell - 2, x0 = x;
+  for (const char* p = s; *p; p++) {
+    if (*p == ':') {
+      g.fillRect(x, y + cell * 2, dot, dot, C_BLACK);
+      g.fillRect(x, y + cell * 4, dot, dot, C_BLACK);
+      x += cell * 2;
+      continue;
+    }
+    if (*p < '0' || *p > '9') continue;
+    const uint8_t* rows = DOT_DIGITS[*p - '0'];
+    for (int r = 0; r < 7; r++)
+      for (int c = 0; c < 5; c++)
+        if (rows[r] & (0x10 >> c)) g.fillRect(x + c * cell, y + r * cell, dot, dot, C_BLACK);
+    x += cell * 6;
+  }
+  return x - x0 - cell;
+}
+
+// ---------------------------------------------------------------- top band
+static void drawTop(Adafruit_GFX& g, const Screen& s) {
+  char buf[64];
+  struct tm t;
+  localtime_r(&s.now, &t);
+
+  int x = M;
+  if (s.showClock && !s.night) {
+    snprintf(buf, sizeof(buf), "%d:%02d", t.tm_hour, t.tm_min);
+    x += dotClock(g, x, 28, 10, buf) + 30;
+  }
+  text(g, x, 56, FONT_TITLE, DAYS[t.tm_wday]);
+  snprintf(buf, sizeof(buf), "%d. %s", t.tm_mday, MONTHS[t.tm_mon]);
+  text(g, x, 86, FONT_BODY, buf);
+
+  // Current weather, right aligned
+  const Weather& w = s.weather;
+  if (w.ok) {
+    snprintf(buf, sizeof(buf), "%d°", roundTemp(w.temp));
+    int tw = text(g, DEP_R, 92, FONT_TEMP, buf, RIGHT);
+    drawWeatherIcon(g, DEP_R - tw - 56, 60, 84, w.code, w.isDay);
+    snprintf(buf, sizeof(buf), "%s · %d° / %d°", weatherText(w.code), roundTemp(w.todayMax), roundTemp(w.todayMin));
+    text(g, DEP_R, 122, FONT_SMALL, buf, RIGHT);
+  }
+
+  // Warnings only when something needs attention.
+  if (s.message[0]) {
+    g.fillRoundRect(M, 104, fontWidth(FONT_SMALL, s.message) + 20, 26, 6, C_BLACK);
+    text(g, M + 10, 122, FONT_SMALL, s.message, LEFT, C_WHITE);
+  } else if (!s.night && s.now - s.fetchedAt > 15 * 60) {
+    struct tm f;
+    localtime_r(&s.fetchedAt, &f);
+    snprintf(buf, sizeof(buf), "odjezdy z %d:%02d, bez připojení", f.tm_hour, f.tm_min);
+    text(g, M, 122, FONT_SMALL, buf);
+  }
+  g.drawFastHLine(M, TOP_H, SCREEN_W - 2 * M, C_BLACK);
+}
+
+// ---------------------------------------------------------------- forecast
+static void drawForecast(Adafruit_GFX& g, const Screen& s) {
+  const Weather& w = s.weather;
+  if (!w.ok) {
+    text(g, M, BODY_TOP + 24, FONT_BODY, "Počasí nedostupné");
+    return;
+  }
+  char buf[48];
+  const int L = M, R = SPLIT - 26;
+
+  int y = BODY_TOP + 12;
+  text(g, L, y, FONT_SMALL, "DNES");
+  int colW = (R - L) / HOURLY_SLOTS;
+  for (int i = 0; i < HOURLY_SLOTS; i++) {
+    const WeatherSlot& h = w.hourly[i];
+    int cx = L + colW * i + colW / 2;
+    snprintf(buf, sizeof(buf), "%d:00", h.hour);
+    text(g, cx, y + 30, FONT_SMALL, buf, CENTER);
+    drawWeatherIcon(g, cx, y + 60, 34, h.code, h.hour >= 7 && h.hour < 17);
+    snprintf(buf, sizeof(buf), "%d°", roundTemp(h.temp));
+    text(g, cx, y + 100, FONT_BODY_BOLD, buf, CENTER);
+  }
+
+  y += 140;
+  text(g, L, y, FONT_SMALL, "DALŠÍ DNY");
+  for (int i = 0; i < DAILY_SLOTS; i++) {
+    const WeatherSlot& d = w.daily[i];
+    int rowY = y + 14 + i * 38;
+    int base = rowY + 22;
+    text(g, L, base, FONT_BODY_BOLD, DAYS_SHORT[d.hour % 7]);
+    drawWeatherIcon(g, L + 72, rowY + 14, 30, d.code, true);
+    snprintf(buf, sizeof(buf), "%d°", roundTemp(d.tempMin));
+    int wMin = text(g, R, base, FONT_BODY, buf, RIGHT);
+    snprintf(buf, sizeof(buf), "%d°", roundTemp(d.temp));
+    text(g, R - wMin - 14, base, FONT_BODY_BOLD, buf, RIGHT);
+  }
+}
+
+// ---------------------------------------------------------------- departures
+static time_t realTime(const Departure& d) {
+  return d.scheduled + (d.delayMin > 0 ? d.delayMin * 60 : 0);
+}
+
+// One departure:  [67] 20:36     +3
+//                              18 min
+static void departureCell(Adafruit_GFX& g, const Screen& s, const Departure& d, int x, int y, int w) {
+  char buf[32];
+  const int badgeW = 52, badgeH = 36;
+  g.fillRoundRect(x, y, badgeW, badgeH, 8, C_BLACK);
+  text(g, x + badgeW / 2, y + 26, FONT_TITLE, d.line, CENTER, C_WHITE);
+
+  time_t real = realTime(d);
+  struct tm lt;
+  localtime_r(&real, &lt);
+  snprintf(buf, sizeof(buf), "%d:%02d", lt.tm_hour, lt.tm_min);
+  text(g, x + badgeW + 12, y + 30, FONT_TIME, buf);
+
+  long mins = (long)(real - s.now) / 60;
+  if (mins <= 0) snprintf(buf, sizeof(buf), "teď");
+  else if (mins < 60) snprintf(buf, sizeof(buf), "%ld min", mins);
+  else snprintf(buf, sizeof(buf), "%ld h", (mins + 30) / 60);
+  text(g, x + w, y + 32, FONT_SMALL, buf, RIGHT);
+  if (d.delayMin > 0) {
+    snprintf(buf, sizeof(buf), "+%d", d.delayMin);
+    text(g, x + w, y + 12, FONT_SMALL, buf, RIGHT);
+  }
+}
+
+static void drawBoard(Adafruit_GFX& g, const Screen& s, const Board& b, int x, int y, int w, int h) {
+  char title[64];
+  fit(FONT_TITLE, b.title, w, title, sizeof(title));
+  text(g, x, y + 18, FONT_TITLE, title);
+
+  // Departures that left since the download (clock-only redraws) are skipped.
+  int first = 0;
+  while (first < b.count && realTime(b.dep[first]) < s.now - 30) first++;
+  int left = b.count - first;
+  int top = y + 36;
+  if (!b.ok || left <= 0) {
+    text(g, x, top + 26, FONT_BODY, b.ok ? "Žádné odjezdy" : "Odjezdy se nepodařilo načíst");
+    return;
+  }
+
+  // Two columns, filled top to bottom like a timetable.
+  const int rowH = 50, gap = 30, cellH = 36;
+  int colW = (w - gap) / 2;
+  int rowsFit = (y + h - top - cellH) / rowH + 1;
+  if (rowsFit < 1) rowsFit = 1;
+  int shown = left < rowsFit * 2 ? left : rowsFit * 2;
+  int rows = (shown + 1) / 2;
+  for (int i = 0; i < shown; i++) {
+    int col = i / rows, row = i % rows;
+    departureCell(g, s, b.dep[first + i], x + col * (colW + gap), top + row * rowH, colW);
+  }
+}
+
+void drawScreen(Adafruit_GFX& g, const Screen& s) {
+  g.fillScreen(C_WHITE);
+  drawTop(g, s);
+  drawForecast(g, s);
+  g.drawFastVLine(SPLIT, BODY_TOP, BODY_BOTTOM - BODY_TOP, C_BLACK);
+
+  const int x = DEP_X, w = DEP_R - DEP_X, top = BODY_TOP, bottom = BODY_BOTTOM, gap = 18;
+  int cy = (top + bottom) / 2;
+  if (s.night) {
+    char buf[48];
+    drawWeatherIcon(g, x + w / 2, cy - 50, 64, 0, false);
+    text(g, x + w / 2, cy + 20, FONT_TITLE, "Noční pauza", CENTER);
+    snprintf(buf, sizeof(buf), "odjezdy znovu od %d:00", s.nightEndHour);
+    text(g, x + w / 2, cy + 48, FONT_BODY, buf, CENTER);
+  } else if (s.boardCount > 0) {
+    int h = (bottom - top - gap * (s.boardCount - 1)) / s.boardCount;
+    for (int i = 0; i < s.boardCount; i++) {
+      int by = top + i * (h + gap);
+      if (i > 0) g.drawFastHLine(x, by - gap / 2 - 2, w, C_BLACK);
+      drawBoard(g, s, s.boards[i], x, by, w, h);
+    }
+  } else {
+    text(g, x + w / 2, cy, FONT_BODY, "Žádné zastávky v nastavení", CENTER);
+  }
+}
+
+void drawNotice(Adafruit_GFX& g, const char* title, const char* const* lines, int n) {
+  g.fillScreen(C_WHITE);
+  int y = 150;
+  text(g, SCREEN_W / 2, y, FONT_DATE, title, CENTER);
+  y += 56;
+  for (int i = 0; i < n && i < 8; i++, y += 34) text(g, SCREEN_W / 2, y, FONT_BODY, lines[i], CENTER);
+}
+
+void drawInfo(Adafruit_GFX& g, const char* title, const char* const* labels, const char* const* values, int n) {
+  g.fillScreen(C_WHITE);
+  text(g, M, 60, FONT_DATE, title);
+  g.drawFastHLine(M, 80, SCREEN_W - 2 * M, C_BLACK);
+  int y = 124;
+  for (int i = 0; i < n && i < 10; i++, y += 34) {
+    text(g, M, y, FONT_BODY, labels[i]);
+    text(g, 300, y, FONT_BODY_BOLD, values[i]);
+  }
+}
