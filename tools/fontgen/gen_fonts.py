@@ -24,8 +24,7 @@ FONTS = [
     ("FONT_TITLE", "Bold", 22, TEXT),
     ("FONT_DATE", "ExtraBold", 30, TEXT),
     ("FONT_TIME", "ExtraBold", 32, DIGITS),
-    ("FONT_CLOCK", "ExtraBold", 54, DIGITS),
-    ("FONT_TEMP", "ExtraBold", 80, DIGITS),
+    ("FONT_TEMP", "ExtraBold", 68, DIGITS),
 ]
 
 

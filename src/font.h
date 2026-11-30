@@ -18,7 +18,7 @@ struct BitFont {
   uint8_t ascent, descent;
 };
 
-extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME, FONT_CLOCK,
+extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME,
     FONT_TEMP;
 
 // Draws UTF-8 text with its baseline at y. Returns the advance width.

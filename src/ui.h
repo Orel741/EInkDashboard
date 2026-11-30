@@ -7,7 +7,7 @@ static const int SCREEN_H = 480;
 
 // The dashboard: clock and current weather on top, forecast on the left,
 // departure boards on the right.
-void drawScreen(Adafruit_GFX& g, const Screen& s);
+void drawScreen(GFXcanvas1& g, const Screen& s);  // needs a canvas: the grey card reads pixels back
 
 // A full-screen notice (setup instructions, errors). Up to 8 lines.
 void drawNotice(Adafruit_GFX& g, const char* title, const char* const* lines, int n);
