@@ -1,0 +1,7 @@
+{"sNum1":"12","asDirection":["x"],"iKey":10110001,"sDestination":"Komárov","iDelay":0,"dtDateTime":"2026-11-30T20:20:00+01:00",}
+{"sNum1":"77","asDirection":["x"],"iKey":10110003,"sDestination":"Úzká","iDelay":0,"dtDateTime":"2026-11-30T20:27:00+01:00",}
+{"sNum1":"77","asDirection":["x"],"iKey":10110004,"sDestination":"Letiště Tuřany - terminál","iDelay":-1,"dtDateTime":"2026-11-30T20:34:00+01:00",}
+{"sNum1":"44","asDirection":["x"],"iKey":10110004,"sDestination":"ÚAN Zvonařka","iDelay":-1,"dtDateTime":"2026-11-30T20:47:00+01:00",}
+{"sNum1":"77","asDirection":["x"],"iKey":10110004,"sDestination":"Slatinka","iDelay":-1,"dtDateTime":"2026-11-30T21:04:00+01:00",}
+{"sNum1":"77","asDirection":["x"],"iKey":10110004,"sDestination":"Letiště Tuřany - terminál","iDelay":4,"dtDateTime":"2026-11-30T21:19:00+01:00",}
+{"sNum1":"77","asDirection":["x"],"iKey":10110004,"sDestination":"Areál Slatina","iDelay":-1,"dtDateTime":"2026-11-30T21:34:00+01:00",}

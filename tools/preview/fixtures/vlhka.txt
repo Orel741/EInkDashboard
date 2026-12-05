@@ -1,0 +1,18 @@
+{"sNum1":"49","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":3,"dtDateTime":"2026-11-30T20:19:00+01:00",}
+{"sNum1":"8","asDirection":["x"],"iKey":17460002,"sDestination":"Nemocnice Bohunice","iDelay":0,"dtDateTime":"2026-11-30T20:20:00+01:00",}
+{"sNum1":"8","asDirection":["x"],"iKey":17460001,"sDestination":"LÍŠEŇ, Mifkova","iDelay":0,"dtDateTime":"2026-11-30T20:23:00+01:00",}
+{"sNum1":"21","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":0,"dtDateTime":"2026-11-30T20:23:00+01:00",}
+{"sNum1":"33","asDirection":["x"],"iKey":17460001,"sDestination":"Slatina, sídliště","iDelay":-1,"dtDateTime":"2026-11-30T20:23:00+01:00",}
+{"sNum1":"9","asDirection":["x"],"iKey":17460002,"sDestination":"Čertova rokle","iDelay":0,"dtDateTime":"2026-11-30T20:24:00+01:00",}
+{"sNum1":"8","asDirection":["x"],"iKey":17460002,"sDestination":"Nemocnice Bohunice","iDelay":0,"dtDateTime":"2026-11-30T20:30:00+01:00",}
+{"sNum1":"33","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":1,"dtDateTime":"2026-11-30T20:30:00+01:00",}
+{"sNum1":"9","asDirection":["x"],"iKey":17460002,"sDestination":"Čertova rokle","iDelay":-1,"dtDateTime":"2026-11-30T20:33:00+01:00",}
+{"sNum1":"67","asDirection":["x"],"iKey":17460001,"sDestination":"Avion Shopping Park","iDelay":2,"dtDateTime":"2026-11-30T20:33:00+01:00",}
+{"sNum1":"67","asDirection":["x"],"iKey":17460002,"sDestination":"Jundrov","iDelay":-1,"dtDateTime":"2026-11-30T20:36:00+01:00",}
+{"sNum1":"31","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":0,"dtDateTime":"2026-11-30T20:37:00+01:00",}
+{"sNum1":"49","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":0,"dtDateTime":"2026-11-30T20:39:00+01:00",}
+{"sNum1":"8","asDirection":["x"],"iKey":17460002,"sDestination":"Nemocnice Bohunice","iDelay":-1,"dtDateTime":"2026-11-30T20:40:00+01:00",}
+{"sNum1":"21","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":-1,"dtDateTime":"2026-11-30T20:43:00+01:00",}
+{"sNum1":"9","asDirection":["x"],"iKey":17460002,"sDestination":"Čertova rokle","iDelay":-1,"dtDateTime":"2026-11-30T20:47:00+01:00",}
+{"sNum1":"33","asDirection":["x"],"iKey":17460002,"sDestination":"Hlavní nádraží","iDelay":-1,"dtDateTime":"2026-11-30T20:50:00+01:00",}
+{"sNum1":"67","asDirection":["x"],"iKey":17460002,"sDestination":"Jundrov","iDelay":-1,"dtDateTime":"2026-11-30T20:56:00+01:00",}
