@@ -104,9 +104,21 @@ static void clockWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
   if (msg) {
     namesOnly(g, x, by - 34, name, maxW);  // above the warning
   } else if (name && name[0] != '*' && fontWidth(FONT_BODY, "Svátek mají ") + fontWidth(FONT_BODY_BOLD, name) > maxW) {
-    // Too long for one line: "Svátek mají" above the names.
-    text(g, x, by - 24, FONT_BODY, strstr(name, " a ") ? "Svátek mají" : "Svátek má", LEFT, C_WHITE);
-    namesOnly(g, x, by, name, maxW);
+    // Too long for one line: "Svátek mají" above the names, or when even the
+    // names don't fit, the names split after " a ".
+    const char* and_ = strstr(name, " a ");
+    if (fontWidth(FONT_BODY_BOLD, name) <= maxW || !and_) {
+      text(g, x, by - 24, FONT_BODY, and_ ? "Svátek mají" : "Svátek má", LEFT, C_WHITE);
+      namesOnly(g, x, by, name, maxW);
+    } else {
+      char first[48];
+      size_t n = and_ - name + 2;  // keep " a" on the first line
+      if (n >= sizeof(first)) n = sizeof(first) - 1;
+      memcpy(first, name, n);
+      first[n] = 0;
+      namesOnly(g, x, by - 24, first, maxW);
+      namesOnly(g, x, by, and_ + 3, maxW);
+    }
   } else {
     namedayLine(g, x, by, name, C_WHITE, maxW);
   }

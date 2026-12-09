@@ -220,6 +220,11 @@ int main(int argc, char** argv) {
       snprintf(path, sizeof(path), "%s/%s.pbm", out, names[i]);
       writePbm(canvas, path);
     }
+    d.now -= 97 * 24 * 3600;  // 3 September, Bronislav a Bronislava: the longest pair
+    d.look = LOOK_WIDGETS;
+    drawScreen(canvas, d);
+    snprintf(path, sizeof(path), "%s/svatek_nejdelsi.pbm", out);
+    writePbm(canvas, path);
   }
 
   // setup notice
