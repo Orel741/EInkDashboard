@@ -127,10 +127,12 @@ static void drawTop(Adafruit_GFX& g, const Screen& s) {
   // Day, date and name day right of the clock, the last line sitting on the
   // clock's bottom edge.
   snprintf(buf, sizeof(buf), "%d. %s", t.tm_mday, MONTHS[t.tm_mon]);
-  text(g, x, clockBottom - 26, FONT_BODY, buf);
-  text(g, x, clockBottom - 54, FONT_TITLE, DAYS[t.tm_wday]);
+  // Always on the weather text's baseline, whatever the clock size.
+  const int textBase = clockY + 7 * 13 - 2;
+  text(g, x, textBase - 26, FONT_BODY, buf);
+  text(g, x, textBase - 54, FONT_TITLE, DAYS[t.tm_wday]);
   int dateRight = x + fontWidth(FONT_BODY, buf);
-  int nw = namedayLine(g, x, clockBottom, namedayFor(t.tm_mon + 1, t.tm_mday));
+  int nw = namedayLine(g, x, textBase, namedayFor(t.tm_mon + 1, t.tm_mday));
   if (x + nw > dateRight) dateRight = x + nw;
 
   // Current weather on the right: icon and temperature on one line, condition
