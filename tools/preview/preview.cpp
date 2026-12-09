@@ -13,6 +13,7 @@
 #include "../../src/weather.h"
 #include "../../src/ui.h"
 #include "../../src/icons.h"
+#include "../../src/ui_parts.h"
 
 static std::string readFile(const char* path) {
   FILE* f = fopen(path, "rb");
@@ -144,15 +145,15 @@ int main(int argc, char** argv) {
   snprintf(path, sizeof(path), "%s/noc.pbm", out);
   writePbm(canvas, path);
 
-  // "Funkcionalismus" look: the same three screens
-  s.look = LOOK_FUNC;
+  // "Widgety" look: the same three screens
+  s.look = LOOK_WIDGETS;
   s.night = false;
   s.morningMode = false;
   s.boardCount = 1;
   parseWeather(wjson.c_str(), s.weather);
   parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
   drawScreen(canvas, s);
-  snprintf(path, sizeof(path), "%s/func_odpoledne.pbm", out);
+  snprintf(path, sizeof(path), "%s/widgety_odpoledne.pbm", out);
   writePbm(canvas, path);
 
   s.morningMode = true;
@@ -163,13 +164,23 @@ int main(int argc, char** argv) {
   strcpy(s.message, "Slabá baterie (8 %) – nabij mě");
   s.weather.hourly[0].code = 71; s.weather.hourly[1].code = 95; s.weather.hourly[2].code = 45;
   drawScreen(canvas, s);
-  snprintf(path, sizeof(path), "%s/func_rano.pbm", out);
+  snprintf(path, sizeof(path), "%s/widgety_rano.pbm", out);
   writePbm(canvas, path);
 
   s.message[0] = 0;
   s.night = true;
   drawScreen(canvas, s);
-  snprintf(path, sizeof(path), "%s/func_noc.pbm", out);
+  snprintf(path, sizeof(path), "%s/widgety_noc.pbm", out);
+  writePbm(canvas, path);
+
+  // square corners, for comparison
+  s.night = false;
+  s.boardCount = 1;
+  parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
+  widgetRadius = 0;
+  drawScreen(canvas, s);
+  widgetRadius = 20;
+  snprintf(path, sizeof(path), "%s/widgety_hranate.pbm", out);
   writePbm(canvas, path);
   s.look = LOOK_CLASSIC;
 

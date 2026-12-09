@@ -101,7 +101,7 @@ bool settingsFromJson(const char* json, Settings& s) {
   if (doc["morningEndHour"].is<int>()) s.morningEndHour = clampInt(doc["morningEndHour"], 0, 24);
   if (doc["showClock"].is<bool>()) s.showClock = doc["showClock"];
   if (doc["maxPartial"].is<int>()) s.maxPartial = clampInt(doc["maxPartial"], 0, 60);
-  if (doc["look"].is<int>()) s.look = clampInt(doc["look"], LOOK_CLASSIC, LOOK_FUNC);
+  if (doc["look"].is<int>()) s.look = clampInt(doc["look"], LOOK_CLASSIC, LOOK_WIDGETS);
   if (doc["morning"].is<JsonArrayConst>()) s.morningCount = boardsFromJson(doc["morning"], s.morning);
   if (doc["other"].is<JsonArrayConst>()) s.otherCount = boardsFromJson(doc["other"], s.other);
   return true;

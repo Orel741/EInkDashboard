@@ -20,7 +20,7 @@ struct BoardConfig {
 
 // Dashboard looks (Settings::look, Screen::look).
 static const int LOOK_CLASSIC = 0;  // original layout, src/ui.cpp
-static const int LOOK_FUNC = 1;     // "Funkcionalismus", src/ui_func.cpp
+static const int LOOK_WIDGETS = 1;  // "Widgety", src/ui_widgets.cpp
 
 struct Settings {
   char wifiSsid[33];
@@ -34,7 +34,7 @@ struct Settings {
   int morningEndHour;    // weekday "morning" boards until this hour
   bool showClock;        // clock in the header, redrawn every minute
   int maxPartial;        // partial refreshes allowed before a full one
-  int look;              // LOOK_CLASSIC or LOOK_FUNC
+  int look;              // LOOK_CLASSIC or LOOK_WIDGETS
   int morningCount;
   BoardConfig morning[MAX_BOARDS];    // Mon–Fri before morningEndHour
   int otherCount;

@@ -289,7 +289,7 @@ static void drawClassic(GFXcanvas1& g, const Screen& s) {
 }
 
 void drawScreen(GFXcanvas1& g, const Screen& s) {
-  if (s.look == LOOK_FUNC) drawFunc(g, s);
+  if (s.look == LOOK_WIDGETS) drawWidgets(g, s);
   else drawClassic(g, s);
 }
 

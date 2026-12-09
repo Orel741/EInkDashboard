@@ -22,5 +22,6 @@ int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color 
 // Departure time including the delay.
 time_t realTime(const Departure& d);
 
-// "Funkcionalismus" look, src/ui_func.cpp.
-void drawFunc(GFXcanvas1& g, const Screen& s);
+// "Widgety" look, src/ui_widgets.cpp. widgetRadius: corner radius (0 = square).
+void drawWidgets(GFXcanvas1& g, const Screen& s);
+extern int widgetRadius;
