@@ -18,7 +18,8 @@ int text(Adafruit_GFX& g, int x, int y, const BitFont& f, const char* s, Align a
 void fit(const BitFont& f, const char* s, int maxW, char* out, size_t size);
 int roundTemp(float t);
 // "Svátek má Ondřej" (or a holiday name). Returns the width.
-int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color = C_BLACK);
+// Falls back to the names alone, then "…", when it is wider than maxW.
+int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color = C_BLACK, int maxW = 10000);
 // Departure time including the delay.
 time_t realTime(const Departure& d);
 

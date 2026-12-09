@@ -203,6 +203,25 @@ int main(int argc, char** argv) {
 
   s.look = LOOK_CLASSIC;
 
+  // long name day (9 December): must not push the weather or overflow a widget
+  {
+    Screen d = s;
+    d.night = false;
+    d.message[0] = 0;
+    d.now += 9 * 24 * 3600;
+    d.fetchedAt = d.now - 60;
+    d.boardCount = 1;
+    parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, d.boards[0]);
+    const int looks[] = {LOOK_CLASSIC, LOOK_WIDGETS};
+    const char* names[] = {"svatek_klasicky", "svatek_widgety"};
+    for (int i = 0; i < 2; i++) {
+      d.look = looks[i];
+      drawScreen(canvas, d);
+      snprintf(path, sizeof(path), "%s/%s.pbm", out, names[i]);
+      writePbm(canvas, path);
+    }
+  }
+
   // setup notice
   const char* lines[] = {"1. Připoj telefon k Wi-Fi síti  EInk-Dashboard",
                          "2. Otevře se stránka s nastavením (nebo jdi na 192.168.4.1)",

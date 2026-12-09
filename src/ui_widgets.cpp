@@ -24,17 +24,23 @@ static const int GAP = 12;   // between widgets
 int widgetRadius = 20;       // corner radius, 0 = square corners
 #define RAD widgetRadius
 static const int PAD = 16;   // inside a widget
-static const int COL_W = (SCREEN_W - 2 * OUT - 2 * GAP) / 3;
-static const int ROW1_H = 232;
+// Left column: two square widgets. Right: the rest of the width.
+static const int ROW1_H = (SCREEN_H - 2 * OUT - GAP) / 2;
 static const int ROW2_Y = OUT + ROW1_H + GAP;
 static const int ROW2_H = SCREEN_H - OUT - ROW2_Y;
+static const int LEFT_W = ROW1_H;
+static const int RIGHT_X = OUT + LEFT_W + GAP;
+static const int RIGHT_W = SCREEN_W - OUT - RIGHT_X;
+static const int HALF_W = (RIGHT_W - GAP) / 2;
 
 struct Tile {
   int x, y, w, h;
 };
 
 static Tile tile(int col, int span, int y, int h) {
-  return {OUT + col * (COL_W + GAP), y, COL_W * span + GAP * (span - 1), h};
+  if (col == 0) return {OUT, y, LEFT_W, h};
+  if (span == 2) return {RIGHT_X, y, RIGHT_W, h};
+  return {col == 1 ? RIGHT_X : SCREEN_W - OUT - HALF_W, y, HALF_W, h};
 }
 
 static void darkTile(Adafruit_GFX& g, const Tile& t) { g.fillRoundRect(t.x, t.y, t.w, t.h, RAD, C_BLACK); }
@@ -64,6 +70,13 @@ static void hhmm(time_t t, char* buf, size_t n) {
 }
 
 // ---------------------------------------------------------------- clock widget
+static void namesOnly(Adafruit_GFX& g, int x, int y, const char* name, int maxW) {
+  if (!name) return;
+  char buf[64];
+  fit(FONT_BODY_BOLD, name[0] == '*' ? name + 1 : name, maxW, buf, sizeof(buf));
+  text(g, x, y, FONT_BODY_BOLD, buf, LEFT, C_WHITE);
+}
+
 static void clockWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
   char buf[64];
   struct tm lt;
@@ -86,8 +99,17 @@ static void clockWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
     snprintf(buf, sizeof(buf), "Bez připojení od %d:%02d", f.tm_hour, f.tm_min);
     msg = buf;
   }
-  int by = t.y + t.h - PAD - 4;
-  namedayLine(g, x, msg ? by - 40 : by, namedayFor(lt.tm_mon + 1, lt.tm_mday), C_WHITE);
+  int by = t.y + t.h - PAD - 4, maxW = t.w - 2 * PAD - 4;
+  const char* name = namedayFor(lt.tm_mon + 1, lt.tm_mday);
+  if (msg) {
+    namesOnly(g, x, by - 34, name, maxW);  // above the warning
+  } else if (name && name[0] != '*' && fontWidth(FONT_BODY, "Svátek mají ") + fontWidth(FONT_BODY_BOLD, name) > maxW) {
+    // Too long for one line: "Svátek mají" above the names.
+    text(g, x, by - 24, FONT_BODY, strstr(name, " a ") ? "Svátek mají" : "Svátek má", LEFT, C_WHITE);
+    namesOnly(g, x, by, name, maxW);
+  } else {
+    namedayLine(g, x, by, name, C_WHITE, maxW);
+  }
   if (msg) {
     char m[64];
     fit(FONT_SMALL, msg, t.w - 2 * PAD - 20, m, sizeof(m));
@@ -158,7 +180,7 @@ static void departuresWidget(Adafruit_GFX& g, const Screen& s, const Board& b, c
 
   // The rest: beside the big one on a wide widget, below it on a narrow one.
   int lx, ly, cols;
-  if (t.w > 2 * COL_W) {
+  if (t.w > 400) {
     lx = x + 196;
     ly = top - 4;
     cols = (t.x + t.w - PAD - lx + 10) / ROW_W;

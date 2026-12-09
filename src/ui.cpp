@@ -94,11 +94,22 @@ static int dotClock(Adafruit_GFX& g, int x, int y, int cell, const char* s) {
 // ---------------------------------------------------------------- top band
 // "Svátek má Ondřej" ("mají" for two names); a holiday without a name is shown
 // on its own. Returns the width.
-int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color) {
+int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color, int maxW) {
   if (!name) return 0;
-  if (name[0] == '*') return text(g, x, y, FONT_BODY_BOLD, name + 1, LEFT, color);
-  int w = text(g, x, y, FONT_BODY, strstr(name, " a ") ? "Svátek mají " : "Svátek má ", LEFT, color);
-  return w + text(g, x + w, y, FONT_BODY_BOLD, name, LEFT, color);
+  char buf[64];
+  if (name[0] == '*') {
+    fit(FONT_BODY_BOLD, name + 1, maxW, buf, sizeof(buf));
+    return text(g, x, y, FONT_BODY_BOLD, buf, LEFT, color);
+  }
+  const char* lead = strstr(name, " a ") ? "Svátek mají " : "Svátek má ";
+  int lw = fontWidth(FONT_BODY, lead);
+  if (lw + fontWidth(FONT_BODY_BOLD, name) <= maxW) {
+    text(g, x, y, FONT_BODY, lead, LEFT, color);
+    return lw + text(g, x + lw, y, FONT_BODY_BOLD, name, LEFT, color);
+  }
+  // Not enough room: just the names.
+  fit(FONT_BODY_BOLD, name, maxW, buf, sizeof(buf));
+  return text(g, x, y, FONT_BODY_BOLD, buf, LEFT, color);
 }
 
 static void drawTop(Adafruit_GFX& g, const Screen& s) {
@@ -132,12 +143,12 @@ static void drawTop(Adafruit_GFX& g, const Screen& s) {
   text(g, x, textBase - 26, FONT_BODY, buf);
   text(g, x, textBase - 54, FONT_TITLE, DAYS[t.tm_wday]);
   int dateRight = x + fontWidth(FONT_BODY, buf);
-  int nw = namedayLine(g, x, textBase, namedayFor(t.tm_mon + 1, t.tm_mday));
-  if (x + nw > dateRight) dateRight = x + nw;
 
   // Current weather on the right: icon and temperature on one line, condition
   // and today's range on the clock's baseline, all sharing the right edge.
+  // The weather wins: the name day only gets the room it leaves.
   const Weather& w = s.weather;
+  int nameRoom = DEP_R - x;
   if (w.ok) {
     snprintf(buf, sizeof(buf), "%d°", roundTemp(w.temp));
     const int weatherBase = clockY + 7 * 13 - 2;  // same baseline as the full-size clock
@@ -149,8 +160,10 @@ static void drawTop(Adafruit_GFX& g, const Screen& s) {
     char cond[40];
     int room = DEP_R - rw - 12 - (dateRight + 24);
     fit(FONT_BODY_BOLD, weatherText(w.code), room, cond, sizeof(cond));
-    text(g, DEP_R - rw - 12, weatherBase, FONT_BODY_BOLD, cond, RIGHT);
+    int cw = text(g, DEP_R - rw - 12, weatherBase, FONT_BODY_BOLD, cond, RIGHT);
+    nameRoom = DEP_R - rw - 12 - cw - 24 - x;
   }
+  namedayLine(g, x, textBase, namedayFor(t.tm_mon + 1, t.tm_mday), C_BLACK, nameRoom);
 
   if (!warn && !s.night && s.now - s.fetchedAt > 15 * 60) {  // only when the data is stale
     struct tm f;
