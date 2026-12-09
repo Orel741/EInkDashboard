@@ -13,6 +13,7 @@
 #include "font.h"
 #include "icons.h"
 #include "weather.h"
+#include "namedays.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -92,6 +93,15 @@ static int dotClock(Adafruit_GFX& g, int x, int y, int cell, const char* s) {
 }
 
 // ---------------------------------------------------------------- top band
+// "Svátek má Ondřej" ("mají" for two names); a holiday without a name is shown
+// on its own. Returns the width.
+static int namedayLine(Adafruit_GFX& g, int x, int y, const char* name) {
+  if (!name) return 0;
+  if (name[0] == '*') return text(g, x, y, FONT_BODY_BOLD, name + 1);
+  int w = text(g, x, y, FONT_BODY, strstr(name, " a ") ? "Svátek mají " : "Svátek má ");
+  return w + text(g, x + w, y, FONT_BODY_BOLD, name);
+}
+
 static void drawTop(Adafruit_GFX& g, const Screen& s) {
   char buf[64];
   struct tm t;
@@ -115,11 +125,14 @@ static void drawTop(Adafruit_GFX& g, const Screen& s) {
     text(g, M + 12, 118, FONT_SMALL, s.message, LEFT, C_WHITE);
   }
 
-  // Date right of the clock, sitting on the clock's bottom edge.
+  // Day, date and name day right of the clock, the last line sitting on the
+  // clock's bottom edge.
   snprintf(buf, sizeof(buf), "%d. %s", t.tm_mday, MONTHS[t.tm_mon]);
-  text(g, x, clockBottom, FONT_BODY, buf);
-  text(g, x, clockBottom - 26, FONT_TITLE, DAYS[t.tm_wday]);
+  text(g, x, clockBottom - 26, FONT_BODY, buf);
+  text(g, x, clockBottom - 54, FONT_TITLE, DAYS[t.tm_wday]);
   int dateRight = x + fontWidth(FONT_BODY, buf);
+  int nw = namedayLine(g, x, clockBottom, namedayFor(t.tm_mon + 1, t.tm_mday));
+  if (x + nw > dateRight) dateRight = x + nw;
 
   // Current weather on the right: icon and temperature on one line, condition
   // and today's range on the clock's baseline, all sharing the right edge.
