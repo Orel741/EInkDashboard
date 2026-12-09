@@ -14,6 +14,6 @@ Scope: third look, cycled with button D2 (Klasický → Widgety → Hodiny). Mod
 THESIS: A wall clock first; the dashboard is the caption under it.
 OWN-WORLD: Black and white, square shapes, 3 px rules, Inter bitmap fonts; clock digits 260 px (FONT_GIANT); line numbers in filled square badges.
 STORY: Jan reads the time from across the room, then the next bus and whether it's cold.
-FIRST VIEWPORT: Head line: day + date left (28 px bold), name day or warning right. Clock centred, baseline 270. Rule at 292. Bottom left: 4 weather columns (Teď + 3 hourly). Bottom right: next three departures over all boards: badge, time, "za N min".
+FIRST VIEWPORT: Giant clock centred (260 px, baseline 250), then three centred text lines: date (28 px), weather in words (now, today, tomorrow), next three departures ("8 za 2 min"). No icons, rules or name day (Jan: more minimal, more in text). Warning line only when needed.
 FORM: user-pinned (Jan's own description). seed: none (pinned)
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
