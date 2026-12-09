@@ -173,15 +173,6 @@ int main(int argc, char** argv) {
   snprintf(path, sizeof(path), "%s/widgety_noc.pbm", out);
   writePbm(canvas, path);
 
-  // square corners, for comparison
-  s.night = false;
-  s.boardCount = 1;
-  parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
-  widgetRadius = 0;
-  drawScreen(canvas, s);
-  widgetRadius = 20;
-  snprintf(path, sizeof(path), "%s/widgety_hranate.pbm", out);
-  writePbm(canvas, path);
   s.look = LOOK_CLASSIC;
 
   // setup notice
