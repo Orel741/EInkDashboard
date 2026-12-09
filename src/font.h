@@ -19,7 +19,7 @@ struct BitFont {
 };
 
 extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME,
-    FONT_TEMP;
+    FONT_TEMP, FONT_CLOCK;
 // Weather Icons glyphs (private-use codepoints), see icons.cpp
 extern const BitFont ICON_S, ICON_M, ICON_ML, ICON_L, ICON_XL;
 

@@ -47,6 +47,7 @@ FONTS = [
     ("FONT_DATE", 700, 28, TEXT),
     ("FONT_TIME", 700, 32, DIGITS),
     ("FONT_TEMP", 700, 68, DIGITS),
+    ("FONT_CLOCK", 700, 112, DIGITS),  # "Funkcionalismus" look
     ("ICON_S", 400, 27, ICONS, ICON_TTF, 50),
     ("ICON_M", 400, 34, ICONS, ICON_TTF, 60),
     ("ICON_ML", 400, 45, ICONS, ICON_TTF, 80),

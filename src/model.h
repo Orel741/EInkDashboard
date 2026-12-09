@@ -18,6 +18,10 @@ struct BoardConfig {
   char lines[48];   // comma separated, e.g. "67,77"; empty = all lines
 };
 
+// Dashboard looks (Settings::look, Screen::look).
+static const int LOOK_CLASSIC = 0;  // original layout, src/ui.cpp
+static const int LOOK_FUNC = 1;     // "Funkcionalismus", src/ui_func.cpp
+
 struct Settings {
   char wifiSsid[33];
   char wifiPass[65];
@@ -30,6 +34,7 @@ struct Settings {
   int morningEndHour;    // weekday "morning" boards until this hour
   bool showClock;        // clock in the header, redrawn every minute
   int maxPartial;        // partial refreshes allowed before a full one
+  int look;              // LOOK_CLASSIC or LOOK_FUNC
   int morningCount;
   BoardConfig morning[MAX_BOARDS];    // Mon–Fri before morningEndHour
   int otherCount;
@@ -91,4 +96,5 @@ struct Screen {
   Weather weather;
   int boardCount;
   Board boards[MAX_BOARDS];
+  int look;                // LOOK_*, copied from the settings at each download
 };

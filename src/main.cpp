@@ -253,6 +253,7 @@ static bool dataUpdate(bool userWake) {
   s.now = now;
   s.fetchedAt = now;
   s.showClock = cfg.showClock;
+  s.look = cfg.look;
   strncpy(s.place, cfg.place, sizeof(s.place) - 1);
   s.nightEndHour = cfg.nightEndHour;
   s.message[0] = '\0';

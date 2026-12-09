@@ -27,6 +27,7 @@ void settingsDefaults(Settings& s) {
   s.morningEndHour = 12;
   s.showClock = true;
   s.maxPartial = 5;
+  s.look = LOOK_CLASSIC;
 
   // Weekday mornings.
   // Vlhká, platform 2 (> město): bus 67 goes on to Vozovna Komín.
@@ -64,6 +65,7 @@ size_t settingsToJson(const Settings& s, char* out, size_t outSize, bool include
   doc["morningEndHour"] = s.morningEndHour;
   doc["showClock"] = s.showClock;
   doc["maxPartial"] = s.maxPartial;
+  doc["look"] = s.look;
   boardsToJson(doc["morning"].to<JsonArray>(), s.morning, s.morningCount);
   boardsToJson(doc["other"].to<JsonArray>(), s.other, s.otherCount);
   return serializeJson(doc, out, outSize);
@@ -99,6 +101,7 @@ bool settingsFromJson(const char* json, Settings& s) {
   if (doc["morningEndHour"].is<int>()) s.morningEndHour = clampInt(doc["morningEndHour"], 0, 24);
   if (doc["showClock"].is<bool>()) s.showClock = doc["showClock"];
   if (doc["maxPartial"].is<int>()) s.maxPartial = clampInt(doc["maxPartial"], 0, 60);
+  if (doc["look"].is<int>()) s.look = clampInt(doc["look"], LOOK_CLASSIC, LOOK_FUNC);
   if (doc["morning"].is<JsonArrayConst>()) s.morningCount = boardsFromJson(doc["morning"], s.morning);
   if (doc["other"].is<JsonArrayConst>()) s.otherCount = boardsFromJson(doc["other"], s.other);
   return true;

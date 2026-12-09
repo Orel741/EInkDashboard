@@ -11,6 +11,14 @@ Stav baterie se ukazuje jen tlačítkem D2, pod 10 % displej sám upozorní, ať
 ![Ráno ve všední den](docs/rano.png)
 ![Odpoledne a víkend](docs/odpoledne.png)
 
+Pod datem je i **svátek** („Svátek má Ondřej“, podle českého kalendáře).
+
+### Vzhled „Funkcionalismus“
+
+Druhý vzhled, přepíná se na nastavovací stránce (pole **Vzhled**). Klasický vzhled zůstává výchozí.
+
+![Funkcionalismus](docs/funkcionalismus.png)
+
 ## Výchozí nastavení
 
 | Kdy | Tabule |

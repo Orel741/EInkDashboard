@@ -14,13 +14,14 @@
 #include "icons.h"
 #include "weather.h"
 #include "namedays.h"
+#include "ui_parts.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 
-static const char* DAYS[] = {"Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"};
-static const char* DAYS_SHORT[] = {"Ne", "Po", "Út", "St", "Čt", "Pá", "So"};
-static const char* MONTHS[] = {"ledna", "února", "března", "dubna", "května", "června",
+const char* DAYS[] = {"Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"};
+const char* DAYS_SHORT[] = {"Ne", "Po", "Út", "St", "Čt", "Pá", "So"};
+const char* MONTHS[] = {"ledna", "února", "března", "dubna", "května", "června",
                                "července", "srpna", "září", "října", "listopadu", "prosince"};
 
 // Grid
@@ -32,10 +33,7 @@ static const int DEP_R = SCREEN_W - M;
 static const int BODY_TOP = TOP_H + 20;
 static const int BODY_BOTTOM = SCREEN_H - 20;  // same white space as above the clock
 
-enum Align { LEFT, CENTER, RIGHT };
-
-static int text(Adafruit_GFX& g, int x, int y, const BitFont& f, const char* s, Align a = LEFT,
-                uint16_t color = C_BLACK) {
+int text(Adafruit_GFX& g, int x, int y, const BitFont& f, const char* s, Align a, uint16_t color) {
   int w = fontWidth(f, s);
   if (a == CENTER) x -= w / 2;
   if (a == RIGHT) x -= w;
@@ -44,7 +42,7 @@ static int text(Adafruit_GFX& g, int x, int y, const BitFont& f, const char* s, 
 }
 
 // Shortens a UTF-8 string until it fits maxW.
-static void fit(const BitFont& f, const char* s, int maxW, char* out, size_t size) {
+void fit(const BitFont& f, const char* s, int maxW, char* out, size_t size) {
   strncpy(out, s, size - 1);
   out[size - 1] = 0;
   if (fontWidth(f, out) <= maxW) return;
@@ -58,7 +56,7 @@ static void fit(const BitFont& f, const char* s, int maxW, char* out, size_t siz
   }
 }
 
-static int roundTemp(float t) {
+int roundTemp(float t) {
   int r = (int)lroundf(t);
   return r == 0 ? 0 : r;  // avoid "-0"
 }
@@ -95,11 +93,11 @@ static int dotClock(Adafruit_GFX& g, int x, int y, int cell, const char* s) {
 // ---------------------------------------------------------------- top band
 // "Svátek má Ondřej" ("mají" for two names); a holiday without a name is shown
 // on its own. Returns the width.
-static int namedayLine(Adafruit_GFX& g, int x, int y, const char* name) {
+int namedayLine(Adafruit_GFX& g, int x, int y, const char* name, uint16_t color) {
   if (!name) return 0;
-  if (name[0] == '*') return text(g, x, y, FONT_BODY_BOLD, name + 1);
-  int w = text(g, x, y, FONT_BODY, strstr(name, " a ") ? "Svátek mají " : "Svátek má ");
-  return w + text(g, x + w, y, FONT_BODY_BOLD, name);
+  if (name[0] == '*') return text(g, x, y, FONT_BODY_BOLD, name + 1, LEFT, color);
+  int w = text(g, x, y, FONT_BODY, strstr(name, " a ") ? "Svátek mají " : "Svátek má ", LEFT, color);
+  return w + text(g, x + w, y, FONT_BODY_BOLD, name, LEFT, color);
 }
 
 static void drawTop(Adafruit_GFX& g, const Screen& s) {
@@ -210,7 +208,7 @@ static void drawForecast(Adafruit_GFX& g, const Screen& s) {
 }
 
 // ---------------------------------------------------------------- departures
-static time_t realTime(const Departure& d) {
+time_t realTime(const Departure& d) {
   return d.scheduled + (d.delayMin > 0 ? d.delayMin * 60 : 0);
 }
 
@@ -264,7 +262,7 @@ static void drawBoard(Adafruit_GFX& g, const Screen& s, const Board& b, int x, i
   }
 }
 
-void drawScreen(GFXcanvas1& g, const Screen& s) {
+static void drawClassic(GFXcanvas1& g, const Screen& s) {
   g.fillScreen(C_WHITE);
   drawTop(g, s);
   drawForecast(g, s);
@@ -288,6 +286,11 @@ void drawScreen(GFXcanvas1& g, const Screen& s) {
   } else {
     text(g, x + w / 2, cy, FONT_BODY, "Žádné zastávky v nastavení", CENTER);
   }
+}
+
+void drawScreen(GFXcanvas1& g, const Screen& s) {
+  if (s.look == LOOK_FUNC) drawFunc(g, s);
+  else drawClassic(g, s);
 }
 
 void drawNotice(Adafruit_GFX& g, const char* title, const char* const* lines, int n) {
