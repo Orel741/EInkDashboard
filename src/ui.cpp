@@ -273,10 +273,13 @@ static void drawClassic(GFXcanvas1& g, const Screen& s) {
   int cy = (top + bottom) / 2;
   if (s.night) {
     char buf[48];
-    drawSleepingCat(g, x + (w - sleepingCatWidth(2)) / 2, top - 4, 2);
-    text(g, x + w / 2, cy + 70, FONT_DATE, "Displej spinká", CENTER);
+    // Cat and two lines, centred as one block in the departures area.
+    const int catH = sleepingCatHeight(2), blockH = catH + 36 + 28;
+    int by = cy - blockH / 2;
+    drawSleepingCat(g, x + (w - sleepingCatWidth(2)) / 2, by, 2);
+    text(g, x + w / 2, by + catH + 36, FONT_DATE, "Displej spinká", CENTER);
     snprintf(buf, sizeof(buf), "odjezdy znovu od %d:00", s.nightEndHour);
-    text(g, x + w / 2, cy + 98, FONT_BODY, buf, CENTER);
+    text(g, x + w / 2, by + catH + 64, FONT_BODY, buf, CENTER);
   } else if (s.boardCount > 0) {
     int h = (bottom - top - gap * (s.boardCount - 1)) / s.boardCount;
     for (int i = 0; i < s.boardCount; i++) {
