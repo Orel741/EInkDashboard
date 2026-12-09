@@ -17,6 +17,7 @@ TEXT = "".join(chr(c) for c in range(32, 127)) + "ÁáČčĎďÉéĚěÍíŇňÓ
 DIGITS = " 0123456789:-+°"
 
 TTF = os.path.join(HERE, "ttf", "Inter.ttf")
+MANROPE = os.path.join(HERE, "ttf", "Manrope.ttf")  # SIL OFL 1.1, "Hodiny" look
 ICON_TTF = os.path.join(HERE, "ttf", "WeatherIcons.ttf")  # erikflowers/weather-icons, SIL OFL 1.1
 
 # Weather Icons glyphs used by src/icons.cpp (private-use codepoints from the pack's values/weathericons.xml)
@@ -48,7 +49,10 @@ FONTS = [
     ("FONT_TIME", 700, 32, DIGITS),
     ("FONT_TEMP", 700, 68, DIGITS),
     ("FONT_CLOCK", 700, 112, DIGITS),  # "Widgety" look
-    ("FONT_GIANT", 700, 260, DIGITS),  # "Hodiny" look
+    ("FONT_GIANT", 500, 270, DIGITS, MANROPE),  # "Hodiny" look
+    ("MR_TEXT", 600, 26, TEXT, MANROPE),
+    ("MR_BOLD", 800, 26, TEXT, MANROPE),
+    ("MR_LARGE", 700, 34, TEXT, MANROPE),
     ("ICON_S", 400, 27, ICONS, ICON_TTF, 50),
     ("ICON_M", 400, 34, ICONS, ICON_TTF, 60),
     ("ICON_ML", 400, 45, ICONS, ICON_TTF, 80),
@@ -60,7 +64,7 @@ FONTS = [
 def render(weight, size, chars, ttf=TTF, threshold=110):
     font = ImageFont.truetype(ttf, size)
     axes = []
-    for axis in (font.get_variation_axes() if ttf == TTF else []):
+    for axis in (font.get_variation_axes() if ttf in (TTF, MANROPE) else []):
         name = axis["name"].decode() if isinstance(axis["name"], bytes) else axis["name"]
         if name.lower().startswith("weight"):
             axes.append(weight)

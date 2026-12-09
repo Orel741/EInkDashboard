@@ -15,11 +15,13 @@ struct BitFont {
   const uint8_t* bits;
   const BitGlyph* glyphs;  // sorted by codepoint
   uint16_t count;
-  uint8_t ascent, descent;
+  uint16_t ascent, descent;
 };
 
 extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME,
     FONT_TEMP, FONT_CLOCK, FONT_GIANT;
+// Manrope, "Hodiny" look
+extern const BitFont MR_TEXT, MR_BOLD, MR_LARGE;
 // Weather Icons glyphs (private-use codepoints), see icons.cpp
 extern const BitFont ICON_S, ICON_M, ICON_ML, ICON_L, ICON_XL;
 

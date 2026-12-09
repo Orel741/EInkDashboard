@@ -179,9 +179,9 @@ static void departuresWidget(Adafruit_GFX& g, const Screen& s, const Board& b, c
 static void nightWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
   char buf[48];
   lightTile(g, t);
-  int ch = sleepingCatHeight(3);
-  drawSleepingCat(g, t.x + PAD + 4, t.y + (t.h - ch) / 2, 3);
-  int tx = t.x + PAD + sleepingCatWidth(3) + 20;
+  int ch = sleepingCatHeight(2);
+  drawSleepingCat(g, t.x + PAD + 4, t.y + (t.h - ch) / 2, 2);
+  int tx = t.x + PAD + sleepingCatWidth(2) + 24;
   text(g, tx, t.y + t.h / 2, FONT_DATE, "Displej spinká");
   snprintf(buf, sizeof(buf), "Odjezdy od %d:00", s.nightEndHour);
   text(g, tx, t.y + t.h / 2 + 30, FONT_BODY, buf);

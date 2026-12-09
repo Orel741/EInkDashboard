@@ -36,38 +36,38 @@ void drawClockLook(GFXcanvas1& g, const Screen& s) {
 
   // Clock, or the sleeping cat during the night pause.
   if (s.night) {
-    drawSleepingCat(g, (SCREEN_W - sleepingCatWidth(4)) / 2, 30, 4);
-    text(g, SCREEN_W / 2, 250, FONT_DATE, "Displej spinká", CENTER);
+    drawSleepingCat(g, (SCREEN_W - sleepingCatWidth(2)) / 2, 24, 2);
+    text(g, SCREEN_W / 2, 258, MR_LARGE, "Displej spinká", CENTER);
   } else if (s.showClock) {
     snprintf(buf, sizeof(buf), "%d:%02d", t.tm_hour, t.tm_min);
-    text(g, SCREEN_W / 2, 250, FONT_GIANT, buf, CENTER);
+    text(g, SCREEN_W / 2, 252, FONT_GIANT, buf, CENTER);
   }
 
   // Date.
   Piece p[8];
   snprintf(buf, sizeof(buf), "%s %d. %s", DAYS[t.tm_wday], t.tm_mday, MONTHS[t.tm_mon]);
-  text(g, SCREEN_W / 2, 330, FONT_DATE, buf, CENTER);
+  text(g, SCREEN_W / 2, 326, MR_LARGE, buf, CENTER);
 
   // Weather in words: "-1°  Slabý déšť   ·   0° / -3°   ·   zítra 2° / -1°"
   const Weather& w = s.weather;
   int n = 0;
   if (w.ok) {
-    p[n].font = &FONT_TITLE;
+    p[n].font = &MR_BOLD;
     snprintf(p[n++].text, 48, "%d°  %s", roundTemp(w.temp), weatherText(w.code));
-    p[n].font = &FONT_TITLE;
+    p[n].font = &MR_TEXT;
     snprintf(p[n++].text, 48, "%sdnes %d° / %d°", SEP, roundTemp(w.todayMax), roundTemp(w.todayMin));
-    p[n].font = &FONT_TITLE;
+    p[n].font = &MR_TEXT;
     snprintf(p[n++].text, 48, "%szítra %d° / %d°", SEP, roundTemp(w.daily[0].temp), roundTemp(w.daily[0].tempMin));
   } else {
-    p[n].font = &FONT_BODY;
+    p[n].font = &MR_TEXT;
     snprintf(p[n++].text, 48, "Počasí nedostupné");
   }
-  centredLine(g, 376, p, n);
+  centredLine(g, 372, p, n);
 
   // Departures in words: "8 za 2 min   ·   49 za 4 min   ·   21 za 5 min"
   n = 0;
   if (s.night) {
-    p[n].font = &FONT_TITLE;
+    p[n].font = &MR_TEXT;
     snprintf(p[n++].text, 48, "Odjezdy znovu od %d:00", s.nightEndHour);
   } else {
     const Departure* used[3] = {};
@@ -82,14 +82,14 @@ void drawClockLook(GFXcanvas1& g, const Screen& s) {
       if (!best) break;
       used[k] = best;
       int mins = (int)((realTime(*best) - s.now) / 60);
-      p[n].font = &FONT_DATE;
+      p[n].font = &MR_LARGE;
       snprintf(p[n++].text, 48, "%s%s", k ? SEP : "", best->line);
-      p[n].font = &FONT_TITLE;
+      p[n].font = &MR_TEXT;
       if (mins <= 0) snprintf(p[n++].text, 48, " teď");
       else snprintf(p[n++].text, 48, " za %d min", mins);
     }
     if (n == 0) {
-      p[n].font = &FONT_TITLE;
+      p[n].font = &MR_TEXT;
       snprintf(p[n++].text, 48, "%s", s.boardCount ? "Žádné odjezdy" : "Žádné zastávky v nastavení");
     }
   }
@@ -103,5 +103,5 @@ void drawClockLook(GFXcanvas1& g, const Screen& s) {
     snprintf(buf, sizeof(buf), "Bez připojení od %d:%02d", f.tm_hour, f.tm_min);
     msg = buf;
   }
-  if (msg) text(g, SCREEN_W / 2, 466, FONT_BODY_BOLD, msg, CENTER);
+  if (msg) text(g, SCREEN_W / 2, 468, MR_BOLD, msg, CENTER);
 }
