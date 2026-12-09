@@ -13,10 +13,11 @@ Stav baterie se ukazuje jen tlačítkem D2, pod 10 % displej sám upozorní, ať
 
 Pod datem je i **svátek** („Svátek má Ondřej“, podle českého kalendáře).
 
-### Vzhled „Widgety“
+### Další vzhledy: „Widgety“ a „Časová osa“
 
-Druhý vzhled, přepíná se na nastavovací stránce (pole **Vzhled**). Klasický vzhled zůstává výchozí.
+Přepínají se na nastavovací stránce (pole **Vzhled**). Klasický vzhled zůstává výchozí.
 
+![Časová osa](docs/casova-osa.png)
 ![Widgety](docs/widgety.png)
 
 ## Výchozí nastavení

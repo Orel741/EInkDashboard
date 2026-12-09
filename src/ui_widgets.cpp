@@ -23,41 +23,22 @@ static const int GAP = 12;   // between widgets
 int widgetRadius = 20;       // corner radius, 0 = square corners
 #define RAD widgetRadius
 static const int PAD = 16;   // inside a widget
-static const int SHADOW = 6;  // dotted drop shadow, bottom right
-// Two columns: a narrow one sized for the big clock, a wide one for lists.
-static const int LEFT_W = 300;
-static const int RIGHT_X = OUT + LEFT_W + GAP;
-static const int RIGHT_W = SCREEN_W - OUT - SHADOW + 2 - RIGHT_X;
-static const int ROW1_H = 236;
+static const int COL_W = (SCREEN_W - 2 * OUT - 2 * GAP) / 3;
+static const int ROW1_H = 232;
 static const int ROW2_Y = OUT + ROW1_H + GAP;
-static const int ROW2_H = SCREEN_H - OUT - SHADOW + 2 - ROW2_Y;
+static const int ROW2_H = SCREEN_H - OUT - ROW2_Y;
 
 struct Tile {
   int x, y, w, h;
 };
 
-// 50 % dot pattern in the tile's shape, offset down and right: reads as a
-// soft shadow on a 1-bit panel.
-static void shadow(Adafruit_GFX& g, const Tile& t) {
-  int x0 = t.x + SHADOW, y0 = t.y + SHADOW, r = RAD;
-  for (int y = y0; y < y0 + t.h; y++) {
-    for (int x = x0; x < x0 + t.w; x++) {
-      if ((x + y) & 1) continue;
-      int dx = x < x0 + r ? x0 + r - x : (x >= x0 + t.w - r ? x - (x0 + t.w - r - 1) : 0);
-      int dy = y < y0 + r ? y0 + r - y : (y >= y0 + t.h - r ? y - (y0 + t.h - r - 1) : 0);
-      if (dx * dx + dy * dy > r * r) continue;
-      g.drawPixel(x, y, C_BLACK);
-    }
-  }
+static Tile tile(int col, int span, int y, int h) {
+  return {OUT + col * (COL_W + GAP), y, COL_W * span + GAP * (span - 1), h};
 }
 
-static void darkTile(Adafruit_GFX& g, const Tile& t) {
-  shadow(g, t);
-  g.fillRoundRect(t.x, t.y, t.w, t.h, RAD, C_BLACK);
-}
+static void darkTile(Adafruit_GFX& g, const Tile& t) { g.fillRoundRect(t.x, t.y, t.w, t.h, RAD, C_BLACK); }
 
 static void lightTile(Adafruit_GFX& g, const Tile& t) {
-  shadow(g, t);
   g.fillRoundRect(t.x, t.y, t.w, t.h, RAD, C_BLACK);
   g.fillRoundRect(t.x + 3, t.y + 3, t.w - 6, t.h - 6, RAD > 3 ? RAD - 3 : 0, C_WHITE);
 }
@@ -90,10 +71,10 @@ static void clockWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
   int x = t.x + PAD + 2;
   text(g, x, t.y + PAD + 18, FONT_BODY_BOLD, DAYS[lt.tm_wday], LEFT, C_WHITE);
   snprintf(buf, sizeof(buf), "%d. %s", lt.tm_mday, MONTHS[lt.tm_mon]);
-  text(g, x + fontWidth(FONT_BODY_BOLD, DAYS[lt.tm_wday]) + 8, t.y + PAD + 18, FONT_BODY, buf, LEFT, C_WHITE);
+  text(g, x, t.y + PAD + 42, FONT_BODY, buf, LEFT, C_WHITE);
   if (s.showClock && !s.night) {
     snprintf(buf, sizeof(buf), "%d:%02d", lt.tm_hour, lt.tm_min);
-    text(g, x - 4, t.y + 166, FONT_CLOCK, buf, LEFT, C_WHITE);
+    text(g, x - 2, t.y + 136, FONT_TEMP, buf, LEFT, C_WHITE);
   }
 
   // Bottom line: a warning when there is one, otherwise the name day.
@@ -105,13 +86,13 @@ static void clockWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
     msg = buf;
   }
   int by = t.y + t.h - PAD - 4;
-  if (!msg) namedayLine(g, x, by, namedayFor(lt.tm_mon + 1, lt.tm_mday), C_WHITE);
+  namedayLine(g, x, msg ? by - 40 : by, namedayFor(lt.tm_mon + 1, lt.tm_mday), C_WHITE);
   if (msg) {
     char m[64];
     fit(FONT_SMALL, msg, t.w - 2 * PAD - 20, m, sizeof(m));
     int w = fontWidth(FONT_SMALL, m) + 20;
-    g.fillRoundRect(x - 2, by - 18, w, 26, 13, C_WHITE);
-    text(g, x + 8, by, FONT_SMALL, m, LEFT, C_BLACK);
+    g.fillRoundRect(x - 2, by - 20, w, 28, 14, C_WHITE);
+    text(g, x + 8, by - 1, FONT_SMALL, m, LEFT, C_BLACK);
   }
 }
 
@@ -122,27 +103,30 @@ static int firstUpcoming(const Screen& s, const Board& b) {
   return i;
 }
 
-// Big next departure: [67]  18 min, with the clock time above "min".
-// Returns its height.
+// Big next departure: [67]  18 min / 20:36. Returns its height.
 static int nextDeparture(Adafruit_GFX& g, const Screen& s, const Departure& d, int x, int y) {
-  char buf[16], at[24];
-  lineBadge(g, x, y, 64, 48, 12, FONT_DATE, d.line, 34);
+  char buf[16];
+  lineBadge(g, x, y, 64, 46, 12, FONT_DATE, d.line, 33);
   time_t real = realTime(d);
   int mins = (int)((real - s.now) / 60);
   if (mins < 0) mins = 0;
-  int tx = x + 64 + 14, mx = tx;
+  int tx = x + 64 + 14;
   if (mins == 0) {
-    mx += text(g, tx, y + 48, FONT_DATE, "teď") + 8;
+    text(g, tx, y + 34, FONT_DATE, "teď");
   } else if (mins < 100) {
     snprintf(buf, sizeof(buf), "%d", mins);
-    mx += text(g, tx, y + 48, FONT_TEMP, buf) + 8;
-    text(g, mx, y + 48, FONT_TITLE, "min");
+    int w = text(g, tx, y + 46, FONT_TEMP, buf);
+    text(g, tx + w + 6, y + 46, FONT_TITLE, "min");
   }
   hhmm(real, buf, sizeof(buf));
-  if (d.delayMin > 0) snprintf(at, sizeof(at), "%s +%d", buf, d.delayMin);
-  else snprintf(at, sizeof(at), "%s", buf);
-  text(g, mx, y + 20, FONT_BODY, at);
-  return 48;
+  if (d.delayMin > 0) {
+    char full[24];
+    snprintf(full, sizeof(full), "%s  +%d", buf, d.delayMin);
+    text(g, x, y + 76, FONT_BODY, full);
+  } else {
+    text(g, x, y + 76, FONT_BODY, buf);
+  }
+  return 80;
 }
 
 // One row of the list: [49] 20:22 +3
@@ -163,7 +147,7 @@ static void departuresWidget(Adafruit_GFX& g, const Screen& s, const Board& b, c
   lightTile(g, t);
   heading(g, t, b.title, C_BLACK);
   int first = firstUpcoming(s, b);
-  int top = t.y + PAD + (t.h > 160 ? 36 : 28);
+  int top = t.y + PAD + 34;
   if (!b.ok || first >= b.count) {
     text(g, t.x + PAD, top + 24, FONT_BODY, b.ok ? "Žádné odjezdy" : "Odjezdy se nepodařilo načíst");
     return;
@@ -171,16 +155,17 @@ static void departuresWidget(Adafruit_GFX& g, const Screen& s, const Board& b, c
   int x = t.x + PAD;
   int h = nextDeparture(g, s, b.dep[first], x, top);
 
-  // The rest: below the big one on a tall widget, beside it on a flat one.
+  // The rest: beside the big one on a wide widget, below it on a narrow one.
   int lx, ly, cols;
-  if (t.h > 160) {
-    lx = x;
-    ly = top + h + 16;
+  if (t.w > 2 * COL_W) {
+    lx = x + 196;
+    ly = top - 4;
+    cols = (t.x + t.w - PAD - lx + 10) / ROW_W;
   } else {
-    lx = x + 232;
-    ly = top + 10;
+    lx = x;
+    ly = top + h + 12;
+    cols = (t.w - 2 * PAD + 10) / ROW_W;
   }
-  cols = (t.x + t.w - PAD - lx + 12) / ROW_W;
   int rows = (t.y + t.h - PAD - ly + 9) / ROW_H;
   if (cols < 1 || rows < 1) return;
   int shown = b.count - first - 1;
@@ -260,20 +245,19 @@ static void forecastWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
 
 void drawWidgets(GFXcanvas1& g, const Screen& s) {
   g.fillScreen(C_WHITE);
-  clockWidget(g, s, {OUT, OUT, LEFT_W, ROW1_H});
-  Tile right = {RIGHT_X, OUT, RIGHT_W, ROW1_H};
+  clockWidget(g, s, tile(0, 1, OUT, ROW1_H));
   if (s.night) {
-    nightWidget(g, s, right);
-  } else if (s.boardCount >= 1) {
-    // One board fills the widget; more are stacked as flat widgets.
-    int n = s.boardCount > 2 ? 2 : s.boardCount;
-    int h = (ROW1_H - GAP * (n - 1)) / n;
-    for (int i = 0; i < n; i++)
-      departuresWidget(g, s, s.boards[i], {RIGHT_X, OUT + i * (h + GAP), RIGHT_W, h});
+    nightWidget(g, s, tile(1, 2, OUT, ROW1_H));
+  } else if (s.boardCount >= 2) {
+    departuresWidget(g, s, s.boards[0], tile(1, 1, OUT, ROW1_H));
+    departuresWidget(g, s, s.boards[1], tile(2, 1, OUT, ROW1_H));
+  } else if (s.boardCount == 1) {
+    departuresWidget(g, s, s.boards[0], tile(1, 2, OUT, ROW1_H));
   } else {
-    lightTile(g, right);
-    text(g, right.x + PAD, right.y + 60, FONT_BODY, "Žádné zastávky v nastavení");
+    Tile t = tile(1, 2, OUT, ROW1_H);
+    lightTile(g, t);
+    text(g, t.x + PAD, t.y + 60, FONT_BODY, "Žádné zastávky v nastavení");
   }
-  weatherNowWidget(g, s, {OUT, ROW2_Y, LEFT_W, ROW2_H});
-  forecastWidget(g, s, {RIGHT_X, ROW2_Y, RIGHT_W, ROW2_H});
+  weatherNowWidget(g, s, tile(0, 1, ROW2_Y, ROW2_H));
+  forecastWidget(g, s, tile(1, 2, ROW2_Y, ROW2_H));
 }

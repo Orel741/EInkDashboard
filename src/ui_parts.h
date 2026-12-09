@@ -25,3 +25,5 @@ time_t realTime(const Departure& d);
 // "Widgety" look, src/ui_widgets.cpp. widgetRadius: corner radius (0 = square).
 void drawWidgets(GFXcanvas1& g, const Screen& s);
 extern int widgetRadius;
+// "Časová osa" look, src/ui_timeline.cpp.
+void drawTimelineLook(GFXcanvas1& g, const Screen& s);

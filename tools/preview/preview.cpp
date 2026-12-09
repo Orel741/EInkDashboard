@@ -173,6 +173,34 @@ int main(int argc, char** argv) {
   snprintf(path, sizeof(path), "%s/widgety_noc.pbm", out);
   writePbm(canvas, path);
 
+  // "Časová osa" look: the same three screens
+  s.look = LOOK_TIMELINE;
+  s.night = false;
+  s.morningMode = false;
+  s.boardCount = 1;
+  parseWeather(wjson.c_str(), s.weather);
+  parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/osa_odpoledne.pbm", out);
+  writePbm(canvas, path);
+
+  s.morningMode = true;
+  s.boardCount = 2;
+  parseIdos(vlhka.data(), vlhka.size(), cfg.morning[0], now, s.boards[0]);
+  parseIdos(an.data(), an.size(), cfg.morning[1], now, s.boards[1]);
+  s.weather.code = 61; s.weather.isDay = true;
+  strcpy(s.message, "Slabá baterie (8 %) – nabij mě");
+  s.weather.hourly[0].code = 71; s.weather.hourly[1].code = 95; s.weather.hourly[2].code = 45;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/osa_rano.pbm", out);
+  writePbm(canvas, path);
+
+  s.message[0] = 0;
+  s.night = true;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/osa_noc.pbm", out);
+  writePbm(canvas, path);
+
   s.look = LOOK_CLASSIC;
 
   // setup notice
