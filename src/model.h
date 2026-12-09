@@ -21,7 +21,8 @@ struct BoardConfig {
 // Dashboard looks (Settings::look, Screen::look).
 static const int LOOK_CLASSIC = 0;  // original layout, src/ui.cpp
 static const int LOOK_WIDGETS = 1;  // "Widgety", src/ui_widgets.cpp
-static const int LOOK_TIMELINE = 2; // "Časová osa", src/ui_timeline.cpp
+static const int LOOK_CLOCK = 2;    // "Hodiny", src/ui_clock.cpp
+static const int LOOK_COUNT = 3;    // button D2 cycles through them
 
 struct Settings {
   char wifiSsid[33];

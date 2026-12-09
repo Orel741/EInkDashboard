@@ -7,7 +7,7 @@ struct BitGlyph {
   uint32_t offset;   // into the font's bitmap
   uint16_t codepoint;
   uint8_t w, h;
-  int8_t xo, yo;     // top-left of the bitmap relative to the pen on the baseline
+  int16_t xo, yo;    // top-left of the bitmap relative to the pen on the baseline
   uint8_t advance;
 };
 
@@ -19,7 +19,7 @@ struct BitFont {
 };
 
 extern const BitFont FONT_SMALL, FONT_BODY, FONT_BODY_BOLD, FONT_TITLE, FONT_DATE, FONT_TIME,
-    FONT_TEMP, FONT_CLOCK;
+    FONT_TEMP, FONT_CLOCK, FONT_GIANT;
 // Weather Icons glyphs (private-use codepoints), see icons.cpp
 extern const BitFont ICON_S, ICON_M, ICON_ML, ICON_L, ICON_XL;
 

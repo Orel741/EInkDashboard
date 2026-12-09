@@ -44,7 +44,7 @@ button.sec{background:#ddd;color:#111}
 <div><label>Noční pauza do (hod.)</label><input id="nightEndHour" type="number" min="0" max="23"></div>
 <div><label>Plný refresh nejpozději po (částečných)</label><input id="maxPartial" type="number" min="0" max="60"></div>
 <div><label><input id="showClock" type="checkbox" style="width:auto"> Hodiny (překreslují se každou minutu)</label></div>
-<div><label>Vzhled</label><select id="look"><option value="0">Klasický</option><option value="1">Widgety</option><option value="2">Časová osa</option></select></div>
+<div><label>Vzhled</label><select id="look"><option value="0">Klasický</option><option value="1">Widgety</option><option value="2">Hodiny</option></select></div>
 </div>
 <p class="hint">Kratší interval = aktuálnější odjezdy, ale baterie vydrží méně.</p>
 </section>
