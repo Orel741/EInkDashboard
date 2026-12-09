@@ -11,7 +11,7 @@ body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f4f4f4;c
 h1{font-size:22px}h2{font-size:17px;margin:24px 0 8px}
 section{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px}
 label{display:block;font-size:13px;color:#555;margin-top:8px}
-input{width:100%;box-sizing:border-box;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px}
+input,select{width:100%;box-sizing:border-box;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .board{border-top:1px solid #ddd;padding-top:8px;margin-top:10px}
 .board:first-of-type{border-top:0;margin-top:0;padding-top:0}
@@ -44,6 +44,7 @@ button.sec{background:#ddd;color:#111}
 <div><label>Noční pauza do (hod.)</label><input id="nightEndHour" type="number" min="0" max="23"></div>
 <div><label>Plný refresh nejpozději po (částečných)</label><input id="maxPartial" type="number" min="0" max="60"></div>
 <div><label><input id="showClock" type="checkbox" style="width:auto"> Hodiny (překreslují se každou minutu)</label></div>
+<div><label>Vzhled</label><select id="look"><option value="0">Klasický</option><option value="1">Widgety</option><option value="2">Hodiny</option></select></div>
 </div>
 <p class="hint">Kratší interval = aktuálnější odjezdy, ale baterie vydrží méně.</p>
 </section>
@@ -72,6 +73,7 @@ async function load(){
  const s=await (await fetch('/api/settings')).json();
  for(const k of ['wifiSsid','place','lat','lon','refreshMin','morningEndHour','nightStartHour','nightEndHour','maxPartial'])$(k).value=s[k];
  $('showClock').checked=s.showClock;
+ $('look').value=String(s.look||0);
  $('passHint').textContent=s.wifiPassSet?'Heslo je uložené. Nech pole prázdné, pokud ho nechceš měnit.':'';
  for(const g of ['morning','other'])for(let i=0;i<N;i++){const b=(s[g]||[])[i]||{};
   for(const f of ['title','stop','platform','lines'])$(g+i+f).value=b[f]??''}
@@ -95,6 +97,7 @@ async function save(){
  for(const k of ['lat','lon'])s[k]=parseFloat($(k).value.replace(',','.'));
  for(const k of ['refreshMin','morningEndHour','nightStartHour','nightEndHour','maxPartial'])s[k]=parseInt($(k).value);
  s.showClock=$('showClock').checked;
+ s.look=parseInt($('look').value);
  for(const g of ['morning','other']){s[g]=[];for(let i=0;i<N;i++)s[g].push({title:$(g+i+'title').value,stop:$(g+i+'stop').value,
   platform:parseInt($(g+i+'platform').value)||0,lines:$(g+i+'lines').value})}
  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});

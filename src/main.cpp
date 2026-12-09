@@ -11,7 +11,8 @@
 //
 // Buttons on the kit (they also wake it up):
 //   D1 (GPIO2)  refresh now
-//   D2 (GPIO3)  status page for a few seconds (battery, Wi-Fi, memory), then back
+//   D2 (GPIO3)  press: next look (Klasický → Widgety → Hodiny → …)
+//               hold for a second: status page (battery, Wi-Fi, memory), then back
 //   D4 (GPIO5)  settings: opens the "EInk-Dashboard" Wi-Fi with a settings page
 #include <Arduino.h>
 #include <SPI.h>
@@ -253,6 +254,7 @@ static bool dataUpdate(bool userWake) {
   s.now = now;
   s.fetchedAt = now;
   s.showClock = cfg.showClock;
+  s.look = cfg.look;
   strncpy(s.place, cfg.place, sizeof(s.place) - 1);
   s.nightEndHour = cfg.nightEndHour;
   s.message[0] = '\0';
@@ -355,10 +357,27 @@ void setup() {
   if (!stored || !cfg.wifiSsid[0] || (pressed & (1ULL << BTN_SETUP)) || setupHeld) enterSetup();
 
   bool userWake = pressed != 0;
-  if (pressed & (1ULL << BTN_INFO)) showInfo();  // then fall through to a fresh dashboard
-
   time_t now = time(nullptr);
   bool timeValid = now > 1700000000;
+
+  if (pressed & (1ULL << BTN_INFO)) {
+    pinMode(BTN_INFO, INPUT_PULLUP);
+    delay(800);
+    if (digitalRead(BTN_INFO) == LOW) {
+      showInfo();  // held: status page, then fall through to a fresh dashboard
+    } else {
+      // Short press: switch to the next look and redraw from the cached data.
+      cfg.look = (cfg.look + 1) % LOOK_COUNT;
+      saveSettings(cfg);
+      if (cacheValid && timeValid) {
+        cache.look = cfg.look;
+        cache.now = now;
+        showScreen(cache);
+        sleepFor(secondsUntilNext(now));
+      }
+    }
+  }
+
   struct tm local;
   localtime_r(&now, &local);
   bool night = timeValid && isNight(cfg, local) && !userWake;

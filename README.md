@@ -11,6 +11,15 @@ Stav baterie se ukazuje jen tlačítkem D2, pod 10 % displej sám upozorní, ať
 ![Ráno ve všední den](docs/rano.png)
 ![Odpoledne a víkend](docs/odpoledne.png)
 
+Pod datem je i **svátek** („Svátek má Ondřej“, podle českého kalendáře).
+
+### Další vzhledy: „Widgety“ a „Hodiny“
+
+Přepínají se tlačítkem **D2** nebo na nastavovací stránce (pole **Vzhled**). Klasický vzhled zůstává výchozí.
+
+![Hodiny](docs/hodiny.png)
+![Widgety](docs/widgety.png)
+
 ## Výchozí nastavení
 
 | Kdy | Tabule |
@@ -26,7 +35,7 @@ Odjezdy se stahují každých 5 minut, v noci (0–5 h) se displej neaktualizuje
 | Tlačítko | Co dělá |
 |---|---|
 | D1 | obnoví data hned |
-| D2 | na pár vteřin ukáže stav zařízení (baterie, Wi-Fi, paměť) |
+| D2 | přepne na další vzhled (Klasický → Widgety → Hodiny); podržet asi 1 s = stav zařízení (baterie, Wi-Fi, paměť) |
 | D4 | otevře nastavení |
 
 ## Nastavení (Wi-Fi, zastávky, časy)

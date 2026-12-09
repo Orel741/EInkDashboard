@@ -13,6 +13,7 @@
 #include "../../src/weather.h"
 #include "../../src/ui.h"
 #include "../../src/icons.h"
+#include "../../src/ui_parts.h"
 
 static std::string readFile(const char* path) {
   FILE* f = fopen(path, "rb");
@@ -143,6 +144,88 @@ int main(int argc, char** argv) {
   drawScreen(canvas, s);
   snprintf(path, sizeof(path), "%s/noc.pbm", out);
   writePbm(canvas, path);
+
+  // "Widgety" look: the same three screens
+  s.look = LOOK_WIDGETS;
+  s.night = false;
+  s.morningMode = false;
+  s.boardCount = 1;
+  parseWeather(wjson.c_str(), s.weather);
+  parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/widgety_odpoledne.pbm", out);
+  writePbm(canvas, path);
+
+  s.morningMode = true;
+  s.boardCount = 2;
+  parseIdos(vlhka.data(), vlhka.size(), cfg.morning[0], now, s.boards[0]);
+  parseIdos(an.data(), an.size(), cfg.morning[1], now, s.boards[1]);
+  s.weather.code = 61; s.weather.isDay = true;
+  strcpy(s.message, "Slabá baterie (8 %) – nabij mě");
+  s.weather.hourly[0].code = 71; s.weather.hourly[1].code = 95; s.weather.hourly[2].code = 45;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/widgety_rano.pbm", out);
+  writePbm(canvas, path);
+
+  s.message[0] = 0;
+  s.night = true;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/widgety_noc.pbm", out);
+  writePbm(canvas, path);
+
+  // "Hodiny" look: the same three screens
+  s.look = LOOK_CLOCK;
+  s.night = false;
+  s.morningMode = false;
+  s.boardCount = 1;
+  parseWeather(wjson.c_str(), s.weather);
+  parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, s.boards[0]);
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/hodiny_odpoledne.pbm", out);
+  writePbm(canvas, path);
+
+  s.morningMode = true;
+  s.boardCount = 2;
+  parseIdos(vlhka.data(), vlhka.size(), cfg.morning[0], now, s.boards[0]);
+  parseIdos(an.data(), an.size(), cfg.morning[1], now, s.boards[1]);
+  s.weather.code = 61; s.weather.isDay = true;
+  strcpy(s.message, "Slabá baterie (8 %) – nabij mě");
+  s.weather.hourly[0].code = 71; s.weather.hourly[1].code = 95; s.weather.hourly[2].code = 45;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/hodiny_rano.pbm", out);
+  writePbm(canvas, path);
+
+  s.message[0] = 0;
+  s.night = true;
+  drawScreen(canvas, s);
+  snprintf(path, sizeof(path), "%s/hodiny_noc.pbm", out);
+  writePbm(canvas, path);
+
+  s.look = LOOK_CLASSIC;
+
+  // long name day (9 December): must not push the weather or overflow a widget
+  {
+    Screen d = s;
+    d.night = false;
+    d.message[0] = 0;
+    d.now += 9 * 24 * 3600;
+    d.fetchedAt = d.now - 60;
+    d.boardCount = 1;
+    parseIdos(vlhka.data(), vlhka.size(), cfg.other[0], now, d.boards[0]);
+    const int looks[] = {LOOK_CLASSIC, LOOK_WIDGETS};
+    const char* names[] = {"svatek_klasicky", "svatek_widgety"};
+    for (int i = 0; i < 2; i++) {
+      d.look = looks[i];
+      drawScreen(canvas, d);
+      snprintf(path, sizeof(path), "%s/%s.pbm", out, names[i]);
+      writePbm(canvas, path);
+    }
+    d.now -= 97 * 24 * 3600;  // 3 September, Bronislav a Bronislava: the longest pair
+    d.look = LOOK_WIDGETS;
+    drawScreen(canvas, d);
+    snprintf(path, sizeof(path), "%s/svatek_nejdelsi.pbm", out);
+    writePbm(canvas, path);
+  }
 
   // setup notice
   const char* lines[] = {"1. Připoj telefon k Wi-Fi síti  EInk-Dashboard",
