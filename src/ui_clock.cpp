@@ -14,6 +14,7 @@
 //  └──────────────────────────────┴───────────────────────────────┘
 #include "ui.h"
 #include "ui_parts.h"
+#include "cat.h"
 #include "namedays.h"
 #include "weather.h"
 #include <stdio.h>
@@ -63,7 +64,10 @@ static void drawClock(Adafruit_GFX& g, const Screen& s) {
   localtime_r(&s.now, &t);
   const int base = 270;
   if (s.night || !s.showClock) {
-    drawWeatherIcon(g, SCREEN_W / 2, 170, 100, 0, false);
+    if (s.night) {
+      drawSleepingCat(g, 90, 84, 4);
+      text(g, 90 + sleepingCatWidth(4) + 40, 196, FONT_DATE, "Displej spinká");
+    }
     return;
   }
   snprintf(buf, sizeof(buf), "%d:%02d", t.tm_hour, t.tm_min);
@@ -101,9 +105,8 @@ static void drawDepartures(Adafruit_GFX& g, const Screen& s) {
   const int x = SPLIT + 20;
   if (s.night) {
     char buf[48];
-    text(g, x, RULE_Y + 66, FONT_DATE, "Noční pauza");
     snprintf(buf, sizeof(buf), "Odjezdy znovu od %d:00", s.nightEndHour);
-    text(g, x, RULE_Y + 100, FONT_BODY, buf);
+    text(g, x, RULE_Y + 80, FONT_TITLE, buf);
     return;
   }
 

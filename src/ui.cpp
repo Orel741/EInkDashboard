@@ -15,6 +15,7 @@
 #include "weather.h"
 #include "namedays.h"
 #include "ui_parts.h"
+#include "cat.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -272,10 +273,10 @@ static void drawClassic(GFXcanvas1& g, const Screen& s) {
   int cy = (top + bottom) / 2;
   if (s.night) {
     char buf[48];
-    drawWeatherIcon(g, x + w / 2, cy - 50, 64, 0, false);
-    text(g, x + w / 2, cy + 20, FONT_TITLE, "Noční pauza", CENTER);
+    drawSleepingCat(g, x + (w - sleepingCatWidth(4)) / 2, cy - 150, 4);
+    text(g, x + w / 2, cy + 58, FONT_DATE, "Displej spinká", CENTER);
     snprintf(buf, sizeof(buf), "odjezdy znovu od %d:00", s.nightEndHour);
-    text(g, x + w / 2, cy + 48, FONT_BODY, buf, CENTER);
+    text(g, x + w / 2, cy + 88, FONT_BODY, buf, CENTER);
   } else if (s.boardCount > 0) {
     int h = (bottom - top - gap * (s.boardCount - 1)) / s.boardCount;
     for (int i = 0; i < s.boardCount; i++) {

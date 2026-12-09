@@ -13,6 +13,7 @@
 //  └────────────┘ └──────────────────────────────┘
 #include "ui.h"
 #include "ui_parts.h"
+#include "cat.h"
 #include "namedays.h"
 #include "weather.h"
 #include <stdio.h>
@@ -178,10 +179,12 @@ static void departuresWidget(Adafruit_GFX& g, const Screen& s, const Board& b, c
 static void nightWidget(Adafruit_GFX& g, const Screen& s, const Tile& t) {
   char buf[48];
   lightTile(g, t);
-  heading(g, t, "Noční pauza", C_BLACK);
-  drawWeatherIcon(g, t.x + PAD + 30, t.y + t.h / 2 + 4, 52, 0, false);
-  snprintf(buf, sizeof(buf), "Odjezdy znovu od %d:00", s.nightEndHour);
-  text(g, t.x + PAD + 80, t.y + t.h / 2 + 12, FONT_TITLE, buf);
+  int ch = sleepingCatHeight(3);
+  drawSleepingCat(g, t.x + PAD + 4, t.y + (t.h - ch) / 2, 3);
+  int tx = t.x + PAD + sleepingCatWidth(3) + 20;
+  text(g, tx, t.y + t.h / 2, FONT_DATE, "Displej spinká");
+  snprintf(buf, sizeof(buf), "Odjezdy od %d:00", s.nightEndHour);
+  text(g, tx, t.y + t.h / 2 + 30, FONT_BODY, buf);
 }
 
 // ---------------------------------------------------------------- weather widgets
